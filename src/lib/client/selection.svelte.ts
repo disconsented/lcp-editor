@@ -1,4 +1,4 @@
-import { replaceState } from '$app/navigation';
+import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 
 /**
@@ -53,13 +53,11 @@ export class Selection {
 		this.view = view;
 		if (focus) this.focusTick++;
 		if (typeof location !== 'undefined') {
-			try {
-				// Only the hash changes; the path is the resolved root.
-				// eslint-disable-next-line svelte/no-navigation-without-resolve
-				replaceState(resolve('/') + format(view), {});
-			} catch {
+			// Only the hash changes; the path is the resolved root. Shallow, so focus stays.
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			goto(resolve('/') + format(view), { shallow: true, replace: true }).catch(() => {
 				// Before the router starts (first load), the hash is already right.
-			}
+			});
 		}
 	}
 
