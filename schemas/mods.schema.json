@@ -1,0 +1,138 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/IMod"
+  },
+  "definitions": {
+    "IMod": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "license_id": {
+          "type": "string"
+        },
+        "license_level": {
+          "type": "number"
+        },
+        "sp": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        },
+        "effect": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "allowed_types": {
+          "type": "array",
+          "items": {
+            "$ref": "enums/weapon_type.schema.json#"
+          }
+        },
+        "allowed_sizes": {
+          "type": "array",
+          "items": {
+            "$ref": "enums/weapon_size.schema.json#"
+          }
+        },
+        "restricted_types": {
+          "type": "array",
+          "items": {
+            "$ref": "enums/weapon_type.schema.json#"
+          }
+        },
+        "restricted_sizes": {
+          "type": "array",
+          "items": {
+            "$ref": "enums/weapon_size.schema.json#"
+          }
+        },
+        "added_tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "added_damage": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IDamageData"
+          }
+        },
+        "added_range": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IRangeData"
+          }
+        },
+        "actions": {
+          "anyOf": [
+            {"$ref": "common/actions.schema.json#"},
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common/actions.schema.json#"
+              }
+            }
+          ]
+        },
+        "bonuses": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IBonusData"
+          }
+        },
+        "synergies": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ISynergyData"
+          }
+        },
+        "deployables": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IDeployableData"
+          }
+        },
+        "counters": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ICounterData"
+          }
+        },
+        "integrated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "source",
+        "license",
+        "license_id",
+        "license_level"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,43 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/IStatusData"
+  },
+  "definitions": {
+    "IStatusData": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "Status",
+            "Condition"
+          ]
+        },
+        "exclusive": {
+          "enum": [
+            "Mech",
+            "Pilot"
+          ]
+        },
+        "icon": {
+          "type": "string"
+        },
+        "icon_url": {
+          "type": "string"
+        },
+        "effects": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "effects",
+        "type"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,42 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/ISkillData"
+  },
+  "definitions": {
+    "ISkillData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            "str",
+            "con",
+            "dex",
+            "int",
+            "cha"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "detail",
+        "family"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

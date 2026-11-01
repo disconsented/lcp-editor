@@ -1,0 +1,20 @@
+{
+    "$id": "/enums/ActivationType",
+    "enum": [
+        "Free",
+        "Free Action",
+        "Full",
+        "Full Tech",
+        "Invade",
+        "Move",
+        "None",
+        "Other",
+        "Passive",
+        "Protocol",
+        "Quick",
+        "Quick Tech",
+        "Reaction",
+        "Downtime",
+        "Jockey"
+    ]
+}

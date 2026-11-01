@@ -1,0 +1,99 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/IMechSystemData"
+  },
+  "definitions": {
+    "IMechSystemData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "license_id": {
+          "type": "string"
+        },
+        "license_level": {
+          "type": "number"
+        },
+        "effect": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "enums/system_type.schema.json#"
+        },
+        "sp": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "common/actions.schema.json#"
+          }
+        },
+        "bonuses": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IBonusData"
+          }
+        },
+        "synergies": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ISynergyData"
+          }
+        },
+        "deployables": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IDeployableData"
+          }
+        },
+        "counters": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ICounterData"
+          }
+        },
+        "integrated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "special_equipment": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "source",
+        "license",
+        "license_level"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

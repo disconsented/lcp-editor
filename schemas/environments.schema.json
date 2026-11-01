@@ -1,0 +1,28 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/IEnvironment"
+  },
+  "definitions": {
+    "IEnvironment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "name"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,449 @@
+{
+  "type": "array",
+  "items": {
+    "anyOf": [
+      {
+        "$ref": "#/definitions/INpcTrait"
+      },
+      {
+        "$ref": "#/definitions/INpcWeapon"
+      },
+      {
+        "$ref": "#/definitions/INpcReaction"
+      },
+      {
+        "$ref": "#/definitions/INpcSystem"
+      },
+      {
+        "$ref": "#/definitions/INpcTech"
+      }
+    ]
+  },
+  "definitions": {
+    "IOriginData": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Class",
+            "Template"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "base": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "base",
+        "name",
+        "type"
+      ]
+    },
+    "ITagData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "val": {
+          "type": [
+            "string",
+            "number"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "INpcDamageData": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "damage": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "damage",
+        "type"
+      ]
+    },
+    "IRangeData": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "enums/range_type.schema.json#"
+        },
+        "val": {
+          "type": "number"
+        },
+        "override": {
+          "type": "boolean"
+        },
+        "bonus": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "val"
+      ]
+    },
+    "INpcWeapon": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/definitions/IOriginData"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "effect": {
+          "type": "string"
+        },
+        "type": {
+          "const": "Weapon"
+        },
+        "on_hit": {
+          "type": "string"
+        },
+        "damage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/INpcDamageData"
+          }
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IRangeData"
+          }
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "bonus": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "override": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "hide_active": {
+          "type": "boolean"
+        },
+        "weapon_type": {
+          "type": "string"
+        },
+        "accuracy": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "attack_bonus": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "damage",
+        "locked",
+        "name",
+        "origin",
+        "range",
+        "tags",
+        "type",
+        "weapon_type",
+        "effect"
+      ]
+    },
+    "INpcReaction": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/definitions/IOriginData"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "effect": {
+          "type": "string"
+        },
+        "type": {
+          "const": "Reaction"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "bonus": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "override": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "hide_active": {
+          "type": "boolean"
+        },
+        "trigger": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "origin",
+        "locked",
+        "type",
+        "effect",
+        "tags",
+        "trigger"
+      ]
+    },
+    "INpcTrait": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/definitions/IOriginData"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "effect": {
+          "type": "string"
+        },
+        "type": {
+          "const": "Trait"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "bonus": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true,
+          "examples": [
+            {
+              "hp": "2/+4/+6"
+            }
+          ]
+        },
+        "override": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "hide_active": {
+          "type": "boolean"
+        },
+        "immunity": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            [
+              "Impaired",
+              "Slowed",
+              "Critical Hits"
+            ]
+          ]
+        },
+        "resistance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            [
+              "Melee"
+            ],
+            [
+              "Kinetic",
+              "Energy"
+            ]
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "origin",
+        "locked",
+        
+        "tags",
+        "effect",
+        "type"
+      ]
+    },
+    "INpcSystem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/definitions/IOriginData"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "effect": {
+          "type": "string"
+        },
+        "type": {
+          "const": "System"
+        },
+        "bonus": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "override": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "hide_active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "origin",
+        "locked",
+        "type",
+        
+        "tags",
+        "effect"
+      ]
+    },
+    "INpcTech": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/definitions/IOriginData"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "effect": {
+          "type": "string"
+        },
+        "type": {
+          "const": "Tech"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "bonus": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "override": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "hide_active": {
+          "type": "boolean"
+        },
+        "accuracy": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "attack_bonus": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "tech_type": {
+          "enum": [
+            "Quick",
+            "Full"
+          ]
+        }
+      },
+      "required": [
+        "locked",
+        "name",
+        "origin",
+        "tags",
+        "tech_type",
+        "effect",
+        "type"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,363 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/IMechWeaponData"
+  },
+  "definitions": {
+    "IMechWeaponData": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "license_id": {
+          "type": "string"
+        },
+        "license_level": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "common/actions.schema.json#"
+          }
+        },
+        "bonuses": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IBonusData"
+          }
+        },
+        "synergies": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ISynergyData"
+          }
+        },
+        "deployables": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IDeployableData"
+          }
+        },
+        "counters": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ICounterData"
+          }
+        },
+        "integrated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ITagData"
+          }
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "mount": {
+          "$ref": "enums/weapon_size.schema.json#"
+        },
+        "type": {
+          "$ref": "enums/weapon_type.schema.json#"
+        },
+        "cost": {
+          "type": "number"
+        },
+        "skirmish": {
+          "type": "boolean"
+        },
+        "barrage": {
+          "type": "boolean"
+        },
+        "no_attack": {
+          "type": "boolean"
+        },
+        "no_mods": {
+          "type": "boolean"
+        },
+        "no_core_bonus": {
+          "type": "boolean"
+        },
+        "no_bonus": {
+          "type": "boolean"
+        },
+        "no_synergy": {
+          "type": "boolean"
+        },
+        "on_attack": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "on_hit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "on_crit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "on_miss": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "damage": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IDamageData"
+          }
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IRangeData"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IWeaponProfileData"
+          }
+        },
+        "sp": {
+          "type": "number"
+        },
+        "talent_item": {
+          "type": "boolean"
+        },
+        "talent_id": {
+          "type": "string"
+        },
+        "talent_rank": {
+          "type": "number"
+        },
+        "frame_id": {
+          "type": "boolean"
+        },
+        "ammo": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "cost": {
+                "type": "number"
+              },
+              "allowed_types": {
+                "type": "array",
+                "items": {
+                  "$ref": "enums/weapon_type.schema.json#"
+                }
+              },
+              "allowed_sizes": {
+                "type": "array",
+                "items": {
+                  "$ref": "enums/weapon_size.schema.json#"
+                }
+              },
+              "restricted_types": {
+                "type": "array",
+                "items": {
+                  "$ref": "enums/weapon_type.schema.json#"
+                }
+              },
+              "restricted_sizes": {
+                "type": "array",
+                "items": {
+                  "$ref": "enums/weapon_size.schema.json#"
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "source",
+        "license",
+        "license_level",
+        "mount",
+        "type"
+      ]
+    },
+    "IWeaponProfileData": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "effect": {
+          "type": "string"
+        },
+        "skirmish": {
+          "type": "boolean"
+        },
+        "barrage": {
+          "type": "boolean"
+        },
+        "cost": {
+          "type": "number"
+        },
+        "on_attack": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "on_hit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "on_crit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "on_miss": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "common/active_effect.schema.json#"
+            }
+          ]
+        },
+        "active_effects": {
+          "type": "array",
+          "items": {
+            "$ref": "common/active_effect.schema.json#"
+          }
+        },
+        "damage": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IDamageData"
+          }
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IRangeData"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "common/actions.schema.json#"
+          }
+        },
+        "bonuses": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IBonusData"
+          }
+        },
+        "synergies": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ISynergyData"
+          }
+        },
+        "deployables": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/IDeployableData"
+          }
+        },
+        "counters": {
+          "type": "array",
+          "items": {
+            "$ref": "common/interfaces.schema.json#/definitions/ICounterData"
+          }
+        },
+        "integrated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "special_equipment": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

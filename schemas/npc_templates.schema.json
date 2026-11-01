@@ -1,0 +1,46 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/INpcTemplate"
+  },
+  "definitions": {
+    "INpcTemplate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "base_features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "optional_features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "power": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "base_features",
+        "description",
+        "name",
+        "optional_features",
+        "power"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
