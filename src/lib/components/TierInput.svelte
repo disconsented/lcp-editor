@@ -9,6 +9,8 @@
 		placeholder?: string;
 		/** Shapes the value before it is written (NPC size is always per tier). */
 		normalize?: (value: TierValue | undefined) => TierValue | undefined;
+		/** False for values that are never per tier (a cost, a count). */
+		tierable?: boolean;
 		class?: string;
 	}
 
@@ -18,6 +20,7 @@
 		label,
 		placeholder = '',
 		normalize = (v) => v,
+		tierable = true,
 		class: cls = ''
 	}: Props = $props();
 
@@ -86,7 +89,7 @@
 	{#if label}
 		<div class="flex items-center justify-between gap-1">
 			<label class="field-label" for="{id}-0">{label}</label>
-			{@render toggleButton()}
+			{#if tierable}{@render toggleButton()}{/if}
 		</div>
 	{/if}
 	<div class="flex items-center gap-1">
@@ -119,7 +122,7 @@
 				onblur={leaveFlat}
 			/>
 		{/if}
-		{#if !label}{@render toggleButton()}{/if}
+		{#if !label && tierable}{@render toggleButton()}{/if}
 	</div>
 </div>
 

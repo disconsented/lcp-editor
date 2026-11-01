@@ -11,7 +11,16 @@
 	} from '../model/types';
 	import ChoiceInput from './ChoiceInput.svelte';
 	import IdField from './IdField.svelte';
-	import JsonField from './JsonField.svelte';
+	import ActionList from './forms/ActionList.svelte';
+	import ActiveEffectForm from './forms/ActiveEffectForm.svelte';
+	import ActiveEffectList from './forms/ActiveEffectList.svelte';
+	import BonusList from './forms/BonusList.svelte';
+	import DamageRows from './forms/DamageRows.svelte';
+	import DeployableList from './forms/DeployableList.svelte';
+	import Flags from './forms/Flags.svelte';
+	import { NEW_ITEM, WEAPON_SIZES, WEAPON_TYPES } from './forms/options';
+	import RangeRows from './forms/RangeRows.svelte';
+	import SynergyList from './forms/SynergyList.svelte';
 	import RichText from './RichText.svelte';
 	import TagPicker from './TagPicker.svelte';
 	import TierInput from './TierInput.svelte';
@@ -28,11 +37,26 @@
 	const f = $derived((pack.files[file] as NpcFeature[])[index]);
 	const key = (k: string) => `${file}:${index}:${k}`;
 
-	const DAMAGE_TYPES = ['Kinetic', 'Energy', 'Explosive', 'Heat', 'Burn', 'Variable'];
-	const RANGE_TYPES = ['Range', 'Threat', 'Thrown', 'Line', 'Cone', 'Blast', 'Burst'];
-	const SIZES = ['Auxiliary', 'Main', 'Heavy', 'Superheavy'];
-	const WEAPON_KINDS = ['Rifle', 'Cannon', 'Launcher', 'CQB', 'Nexus', 'Melee'];
-	const ADVANCED = ['actions', 'bonuses', 'active_effects', 'deployables', 'synergies'];
+	const SIZES = WEAPON_SIZES;
+	const WEAPON_KINDS = WEAPON_TYPES;
+	const ON_KEYS = [
+		['on_hit', 'On hit'],
+		['on_crit', 'On crit'],
+		['on_attack', 'On attack'],
+		['on_miss', 'On miss']
+	] as const;
+	const SUBFORMS = [
+		['actions', 'Actions'],
+		['bonuses', 'Bonuses'],
+		['active_effects', 'Active effects'],
+		['deployables', 'Deployables'],
+		['synergies', 'Synergies']
+	] as const;
+	type Sub = (typeof SUBFORMS)[number][0];
+
+	let openedOn = $state<string[]>([]);
+	const shown = (k: Sub) => f[k] !== undefined;
+	const setSub = (k: Sub, v: unknown) => update({ [k]: v }, key(k));
 
 	/** Fields that only make sense for one feature type. */
 	const TYPE_FIELDS: Record<NpcFeatureType, string[]> = {
@@ -95,11 +119,6 @@
 			{ weapon_type: [size.trim(), kind.trim()].filter(Boolean).join(' ') },
 			key('weapon_type')
 		);
-
-	type Row = Record<string, unknown>;
-	const rows = (k: string) => (Array.isArray(f[k]) ? (f[k] as Row[]) : []);
-	const setRow = (k: string, i: number, row: Row) =>
-		update({ [k]: rows(k).map((r, j) => (j === i ? row : r)) }, key(`${k}${i}`));
 
 	let nameInput: HTMLInputElement | undefined = $state();
 	$effect(() => {
@@ -213,69 +232,11 @@
 			<div class="grid gap-2 md:grid-cols-2">
 				<div class="field">
 					<span>Damage</span>
-					{#each rows('damage') as d, i (i)}
-						<div class="flex items-start gap-1">
-							<ChoiceInput
-								class="w-36 shrink-0"
-								placeholder="Damage type"
-								value={String(d.type ?? 'Kinetic')}
-								options={DAMAGE_TYPES}
-								onchange={(v) => setRow('damage', i, { ...d, type: v })}
-							/>
-							<TierInput
-								class="flex-1"
-								value={d.val}
-								placeholder="Damage, e.g. 4 or 1d6+2"
-								onchange={(v) => setRow('damage', i, { ...d, val: v ?? 0 })}
-							/>
-							<button
-								type="button"
-								class="btn-icon preset-tonal btn-icon-sm"
-								aria-label="Remove damage"
-								onclick={() => update({ damage: rows('damage').filter((_, j) => j !== i) })}
-								>✕</button
-							>
-						</div>
-					{/each}
-					<button
-						type="button"
-						class="btn self-start preset-tonal btn-sm"
-						onclick={() =>
-							update({ damage: [...rows('damage'), { type: 'Kinetic', val: [0, 0, 0] }] })}
-						>+ Damage</button
-					>
+					<DamageRows value={f.damage} onchange={(v) => update({ damage: v }, key('damage'))} />
 				</div>
 				<div class="field">
 					<span>Range</span>
-					{#each rows('range') as r, i (i)}
-						<div class="flex items-start gap-1">
-							<ChoiceInput
-								class="w-36 shrink-0"
-								placeholder="Range type"
-								value={String(r.type ?? 'Range')}
-								options={RANGE_TYPES}
-								onchange={(v) => setRow('range', i, { ...r, type: v })}
-							/>
-							<TierInput
-								class="flex-1"
-								value={r.val}
-								placeholder="Range, e.g. 10"
-								onchange={(v) => setRow('range', i, { ...r, val: v ?? 0 })}
-							/>
-							<button
-								type="button"
-								class="btn-icon preset-tonal btn-icon-sm"
-								aria-label="Remove range"
-								onclick={() => update({ range: rows('range').filter((_, j) => j !== i) })}>✕</button
-							>
-						</div>
-					{/each}
-					<button
-						type="button"
-						class="btn self-start preset-tonal btn-sm"
-						onclick={() => update({ range: [...rows('range'), { type: 'Range', val: 10 }] })}
-						>+ Range</button
-					>
+					<RangeRows value={f.range} onchange={(v) => update({ range: v }, key('range'))} />
 				</div>
 			</div>
 		{/if}
@@ -288,24 +249,64 @@
 
 		{#if f.type === 'weapon'}
 			<div class="grid gap-2 md:grid-cols-2">
-				{#each ['on_hit', 'on_crit', 'on_attack', 'on_miss'] as k (k)}
-					{#if typeof f[k] === 'object' && f[k] !== null}
-						<JsonField
-							label={k.replace('_', ' ')}
-							value={f[k]}
-							rows={3}
-							onchange={(v) => update({ [k]: v }, key(k))}
-						/>
-					{:else if k === 'on_hit' || k === 'on_crit' || f[k]}
-						<RichText
-							label={k.replace('_', ' ')}
-							lines={1}
-							value={f[k]}
-							onchange={(v) => update({ [k]: v || undefined }, key(k))}
-						/>
+				{#each ON_KEYS as [k, label] (k)}
+					{@const v = f[k] as unknown}
+					{#if Array.isArray(v)}
+						<div class="md:col-span-2">
+							<span class="field-label">{label} (effects)</span>
+							<ActiveEffectList value={v} onchange={(l) => update({ [k]: l }, key(k))} />
+						</div>
+					{:else if v && typeof v === 'object'}
+						<div class="md:col-span-2">
+							<div class="mb-0.5 flex items-center justify-between">
+								<span class="field-label">{label} (effect)</span>
+								<button
+									type="button"
+									class="text-xs text-surface-400 hover:text-surface-50"
+									title="Keep only the detail text"
+									onclick={() =>
+										update({
+											[k]: String((v as Record<string, unknown>).detail ?? '') || undefined
+										})}>Use plain text</button
+								>
+							</div>
+							<div class="border-l-2 border-surface-600 pl-2">
+								<ActiveEffectForm
+									value={v as Record<string, unknown>}
+									update={(c) => update({ [k]: { ...(v as object), ...c } }, key(k))}
+								/>
+							</div>
+						</div>
+					{:else if k === 'on_hit' || k === 'on_crit' || v || openedOn.includes(k)}
+						<div>
+							<RichText
+								{label}
+								lines={1}
+								value={v}
+								onchange={(t) => update({ [k]: t || undefined }, key(k))}
+							/>
+							<button
+								type="button"
+								class="text-xs text-surface-400 hover:text-surface-50"
+								title="Turn into an active effect with damage, statuses and other parts Comp/Con applies"
+								onclick={() => update({ [k]: { detail: String(v ?? '') } })}
+								>Make structured effect</button
+							>
+						</div>
 					{/if}
 				{/each}
 			</div>
+			{#if ON_KEYS.some(([k]) => k !== 'on_hit' && k !== 'on_crit' && !f[k] && !openedOn.includes(k))}
+				<div class="flex gap-1">
+					{#each ON_KEYS.filter(([k]) => k !== 'on_hit' && k !== 'on_crit' && !f[k] && !openedOn.includes(k)) as [k, label] (k)}
+						<button
+							type="button"
+							class="bg-surface-800 px-1.5 py-0.5 text-xs text-surface-300 hover:text-surface-50"
+							onclick={() => (openedOn = [...openedOn, k])}>+ {label}</button
+						>
+					{/each}
+				</div>
+			{/if}
 		{/if}
 
 		<div class="field">
@@ -313,29 +314,39 @@
 			<TagPicker value={f.tags} onchange={(tags: TagRef[]) => update({ tags })} />
 		</div>
 
-		<details class="card preset-outlined-surface-500 p-2">
-			<summary class="cursor-pointer text-sm opacity-80">
-				Advanced: {ADVANCED.filter((k) => f[k] !== undefined).join(', ') ||
-					'actions, bonuses, effects'}
-			</summary>
-			<div class="mt-2 grid gap-2 md:grid-cols-2">
-				{#each ADVANCED as k (k)}
-					<JsonField label={k} value={f[k]} onchange={(v) => update({ [k]: v }, key(k))} />
-				{/each}
-			</div>
-			<div class="mt-2 flex flex-wrap gap-4 text-sm">
-				{#each ['hide_active', 'deprecated', 'build_feature'] as k (k)}
-					<label class="flex items-center gap-2">
-						<input
-							type="checkbox"
-							class="checkbox"
-							checked={!!f[k]}
-							onchange={(e) => update({ [k]: e.currentTarget.checked || undefined })}
-						/>
-						{k}
-					</label>
-				{/each}
-			</div>
-		</details>
+		{#each SUBFORMS as [k, label] (k)}
+			{#if shown(k)}
+				<section class="flex flex-col gap-1">
+					<h3 class="section-title">{label}</h3>
+					{#if k === 'actions'}
+						<ActionList value={f.actions} onchange={(v) => setSub(k, v)} />
+					{:else if k === 'bonuses'}
+						<BonusList value={f.bonuses} onchange={(v) => setSub(k, v)} />
+					{:else if k === 'active_effects'}
+						<ActiveEffectList value={f.active_effects} onchange={(v) => setSub(k, v)} />
+					{:else if k === 'deployables'}
+						<DeployableList value={f.deployables} onchange={(v) => setSub(k, v)} />
+					{:else}
+						<SynergyList value={f.synergies} onchange={(v) => setSub(k, v)} />
+					{/if}
+				</section>
+			{/if}
+		{/each}
+
+		<div class="flex flex-wrap items-center gap-1 border-t border-surface-700 pt-2">
+			{#each SUBFORMS.filter(([k]) => !shown(k)) as [k, label] (k)}
+				<button
+					type="button"
+					class="bg-surface-800 px-2 py-0.5 text-xs text-surface-300 hover:text-surface-50"
+					onclick={() => setSub(k, [NEW_ITEM[k]()])}>+ {label}</button
+				>
+			{/each}
+			<span class="flex-1"></span>
+			<Flags
+				value={f}
+				update={(c) => update(c)}
+				keys={['hide_active', 'deprecated', 'build_feature']}
+			/>
+		</div>
 	</div>
 {/if}

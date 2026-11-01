@@ -33,6 +33,11 @@ known option and also take any typed value. Tiered values (stats, damage,
 accuracy) are one value for all tiers or one per tier; typing `2/3/4` in the
 flat box splits it.
 
+Actions, bonuses, active effects, deployables and synergies have their own
+forms, as do structured `on_hit`/`on_crit` effects. "+ Damage", "+ Status" and
+the other add buttons show only the parts a record does not have yet. Keys the
+forms do not know are kept as they are.
+
 ### IDs
 
 You do not type IDs. Set **Item prefix** in Pack settings once; new records get

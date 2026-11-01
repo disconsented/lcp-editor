@@ -8,13 +8,23 @@
 		label?: string;
 		placeholder?: string;
 		class?: string;
+		/** Text shown in the list for an option, when it differs from the stored value. */
+		describe?: (value: string) => string;
 	}
 
 	/**
 	 * A dropdown that also takes any text. The list always shows every option,
 	 * so picking one never needs a search.
 	 */
-	let { value, options, onchange, label, placeholder = '', class: cls = '' }: Props = $props();
+	let {
+		value,
+		options,
+		onchange,
+		label,
+		placeholder = '',
+		class: cls = '',
+		describe
+	}: Props = $props();
 
 	const collection = $derived(
 		useListCollection({ items: options, itemToString: (x) => x, itemToValue: (x) => x })
@@ -43,7 +53,11 @@
 >
 	{#if label}<Combobox.Label class="field-label">{label}</Combobox.Label>{/if}
 	<Combobox.Control>
-		<Combobox.Input class="pr-9 {custom ? 'italic' : ''}" title={custom ? 'Custom value' : ''} />
+		<Combobox.Input
+			aria-label={label ? undefined : placeholder || undefined}
+			class="pr-9 {custom ? 'italic' : ''}"
+			title={custom ? 'Custom value' : ''}
+		/>
 		<Combobox.Trigger />
 	</Combobox.Control>
 	<Portal>
@@ -51,7 +65,11 @@
 			<Combobox.Content class="max-h-72 min-w-40 overflow-y-auto">
 				{#each options as o (o)}
 					<Combobox.Item item={o}>
-						<Combobox.ItemText>{o}</Combobox.ItemText>
+						<Combobox.ItemText
+							>{o}{#if describe && describe(o) !== o}<span class="ml-2 text-xs opacity-60"
+									>{describe(o)}</span
+								>{/if}</Combobox.ItemText
+						>
 						<Combobox.ItemIndicator />
 					</Combobox.Item>
 				{/each}

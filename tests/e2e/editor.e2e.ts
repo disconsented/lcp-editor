@@ -171,3 +171,30 @@ test('tiered values switch between flat and per tier', async ({ page }) => {
 	await expect(page.getByLabel('Accuracy tier 2')).toHaveValue('2');
 	await expect.poll(async () => (await sniper()).accuracy).toEqual([1, 2, 3]);
 });
+
+test('actions and bonuses are edited as forms', async ({ page }) => {
+	await open(page, '#classes:npcc_vtp_sniper.json:2');
+	await page.getByRole('button', { name: '+ Actions' }).click();
+	await page.getByRole('combobox', { name: 'Activation' }).fill('Reaction');
+	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: '+ Status', exact: true }).click();
+	await page.getByRole('combobox', { name: 'Status' }).fill('lock_on');
+	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: '+ Bonuses' }).click();
+	await page.getByRole('radio', { name: 'Replace' }).click();
+
+	const spot = async () => ((await readPackFile('npcc_vtp_sniper.json')) as Rec[])[2];
+	await expect
+		.poll(async () => (await spot()).actions)
+		.toEqual([
+			{
+				name: 'New action',
+				activation: 'Reaction',
+				detail: '',
+				add_status: [{ id: 'lock_on', target: 'enemy' }]
+			}
+		]);
+	await expect
+		.poll(async () => (await spot()).bonuses)
+		.toEqual([{ id: 'hp', val: 1, replace: true }]);
+});
