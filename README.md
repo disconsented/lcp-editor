@@ -1,54 +1,98 @@
-# sv
+# LCP editor
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+An editor for the GM side of Lancer content packs (`.lcp`): NPC classes,
+templates and features, plus tags, statuses, sitreps, environments, tables and
+the manifest. Player content (frames, systems, talents) is out of scope.
 
-## Creating a project
+The editor works on an unzipped pack folder. The folder is the source of truth:
+the editor writes each change to its file at once, and shows changes that other
+programs make to the folder (an LLM, a text editor, `git checkout`) without a
+reload.
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+## Use
 
 ```sh
-# recreate this project
-npx sv@1.2.0 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" playwright="demo:no" tailwindcss="plugins:none" sveltekit-adapter="adapter:node" --install npm .
+npm install
+npm run edit -- ./my-pack                 # edit ./my-pack (made if missing)
+npm run edit -- ./my-pack --deps ./packs  # also offer tags/templates from other packs
 ```
 
-## Adding features
+Open http://localhost:5173. To start from an existing `.lcp`, use **Import .lcp**
+(it replaces the folder contents) or `npm run lcp -- unpack file.lcp ./my-pack`.
 
-Add features to your project with `sv add`:
+Keys: `Ctrl+K` go to any record, `Alt+1`..`Alt+5` add a trait/system/reaction/
+tech/weapon to the open template or class, `Alt+↑/↓` next/previous feature,
+`Ctrl+D` duplicate, `Ctrl+Z`/`Ctrl+Shift+Z` undo/redo, `Ctrl+S` save now.
+
+### IDs
+
+You do not type IDs. Set **Item prefix** in Pack settings once; new records get
+IDs from their names:
+
+| Record   | ID                              | File                        |
+| -------- | ------------------------------- | --------------------------- |
+| Template | `npct_<prefix>_<name>`          | `npct_<prefix>_<name>.json` |
+| Class    | `npcc_<prefix>_<name>`          | `npcc_<prefix>_<name>.json` |
+| Feature  | `npcf_<prefix>_<parent>_<name>` | in its parent's file        |
+| Tag      | `tg_<prefix>_<name>`            | `tags.json`                 |
+| Sitrep   | `sitrep_<prefix>_<name>`        | `sitreps.json`              |
+
+An ID marked **auto** follows its name. When it changes, every reference in the
+pack follows it, and a collection file moves to the matching name. An ID you set
+by hand is **fixed** and stays put; `↺` returns it to the derived ID.
+
+### Formats
+
+The editor works on the V3 layout that Comp/Con reads: one `npct_*.json` or
+`npcc_*.json` per template or class, holding the head record and its features
+(`base: true` for base features). A pack in the V2 layout (`npc_templates.json`,
+`npc_classes.json`, `npc_features.json`) shows a **Convert folder to V3** button.
+
+**Export V2** writes the V2 layout that foundryvtt-lancer imports: capitalised
+feature types, `origin` objects, tiered `damage` arrays, text `on_hit`, and flat
+`bonus` objects. Fields V2 cannot hold are kept where possible and reported.
+
+## Editing with an LLM
+
+Run the editor, point the LLM at the pack folder, and watch its changes appear.
+Give it this loop:
+
+1. Edit the JSON files in the pack folder. Keep the V3 layout described above.
+2. Run `npm run lcp -- validate <pack-dir>` and fix every `error` line. Each line
+   is `file/json/pointer: severity: message`.
+
+If the LLM writes a file while you have an unsaved edit to the same file, the
+editor asks which version to keep. A file with a syntax error shows as an issue
+and the editor keeps the last good version until it is fixed.
+
+## Command line
 
 ```sh
-npx sv add
+npm run lcp -- validate <dir|file.lcp>
+npm run lcp -- convert <dir|file.lcp> --to v3|v2 [--out <dir|file.lcp>]
+npm run lcp -- pack <dir> [file.lcp]
+npm run lcp -- unpack <file.lcp> <dir>
 ```
 
-For example, to add Tailwind CSS:
+## Where the rules come from
+
+- `schemas/` is vendored from
+  [vscode-comp-con-content-authoring](https://github.com/massif-press/vscode-comp-con-content-authoring).
+  Types in `src/lib/schema/generated/` come from it (`npm run gen:schemas`).
+  Where Comp/Con accepts more than the schema, `patch()` in
+  `src/lib/schema/validate.ts` widens it, with a pointer to the Comp/Con code.
+- V3 loading rules follow Comp/Con's `src/io/ContentPackParser.ts`.
+- V2 output follows foundryvtt-lancer's `src/module/util/lcps.ts` and
+  `src/module/models/items/npc_feature.ts`.
+- Core tags and statuses come from `@massif/lancer-data`. Core NPC IDs (for clash
+  checks and the "cannot combine with" list) come from Comp/Con's locale files
+  (`npm run gen:core`), since the core NPC data is not public.
+
+## Development
 
 ```sh
-npx sv add tailwindcss
+npm run test:unit -- --run   # Vitest: converter, IDs, ops, validator, pack folder
+npm run test:e2e             # Playwright: live reload, disk writes, renames, export
+npm run check                # svelte-check
+npm run lint
 ```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
