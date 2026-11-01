@@ -2,8 +2,10 @@
 	import { usePack, useSelection } from '../client/context';
 	import { templateGroups } from '../client/refs';
 	import { setName, setRecord } from '../model/ops';
+	import ChoiceInput from './ChoiceInput.svelte';
 	import IdField from './IdField.svelte';
 	import RefGrid from './RefGrid.svelte';
+	import RichText from './RichText.svelte';
 
 	interface Props {
 		file: string;
@@ -50,15 +52,11 @@
 		/>
 	</label>
 	<IdField {file} {index} />
-	<label class="field">
-		<span>Description</span>
-		<textarea
-			class="textarea"
-			rows="3"
-			value={String(t.description ?? '')}
-			oninput={(e) => update({ description: e.currentTarget.value }, key('description'))}
-		></textarea>
-	</label>
+	<RichText
+		label="Description"
+		value={t.description}
+		onchange={(v) => update({ description: v }, key('description'))}
+	/>
 	<div class="grid gap-3 md:grid-cols-[1fr_12rem]">
 		<label class="field">
 			<span>Caveat</span>
@@ -68,17 +66,13 @@
 				oninput={(e) => update({ caveat: e.currentTarget.value || undefined }, key('caveat'))}
 			/>
 		</label>
-		<label class="field">
-			<span>Force tag</span>
-			<select
-				class="select"
-				value={String(t.forceTag ?? '')}
-				onchange={(e) => update({ forceTag: e.currentTarget.value || undefined })}
-			>
-				<option value="">None</option>
-				{#each FORCE_TAGS as tag (tag)}<option>{tag}</option>{/each}
-			</select>
-		</label>
+		<ChoiceInput
+			label="Force tag"
+			placeholder="None"
+			value={String(t.forceTag ?? '')}
+			options={FORCE_TAGS}
+			onchange={(v) => update({ forceTag: v || undefined }, key('forceTag'))}
+		/>
 	</div>
 	<div class="grid grid-cols-3 gap-2 md:grid-cols-6">
 		{#each COUNTS as [k, label] (k)}

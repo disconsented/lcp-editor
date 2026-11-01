@@ -8,8 +8,10 @@
 		type NpcFeatureType,
 		type TagRef
 	} from '../model/types';
+	import ChoiceInput from './ChoiceInput.svelte';
 	import IdField from './IdField.svelte';
 	import JsonField from './JsonField.svelte';
+	import RichText from './RichText.svelte';
 	import TagPicker from './TagPicker.svelte';
 	import TierInput from './TierInput.svelte';
 
@@ -26,7 +28,7 @@
 	const key = (k: string) => `${file}:${index}:${k}`;
 
 	const DAMAGE_TYPES = ['Kinetic', 'Energy', 'Explosive', 'Heat', 'Burn', 'Variable'];
-	const RANGE_TYPES = ['Range', 'Threat', 'Line', 'Cone', 'Blast', 'Burst'];
+	const RANGE_TYPES = ['Range', 'Threat', 'Thrown', 'Line', 'Cone', 'Blast', 'Burst'];
 	const SIZES = ['Auxiliary', 'Main', 'Heavy', 'Superheavy'];
 	const WEAPON_KINDS = ['Rifle', 'Cannon', 'Launcher', 'CQB', 'Nexus', 'Melee'];
 	const ADVANCED = ['actions', 'bonuses', 'active_effects', 'deployables', 'synergies'];
@@ -77,12 +79,21 @@
 		pack.apply(setRecord(pack.files, file, index, next));
 	}
 
+	/** `weapon_type` is "<size> <weapon>"; either part may be custom text. */
 	const weaponParts = $derived.by(() => {
-		const text = typeof f.weapon_type === 'string' ? f.weapon_type : '';
-		const size = SIZES.find((s) => text.startsWith(s + ' '));
-		const kind = size ? text.slice(size.length + 1) : '';
-		return { size, kind, custom: !size || !WEAPON_KINDS.includes(kind) ? text : '' };
+		const text = typeof f.weapon_type === 'string' ? f.weapon_type.trim() : '';
+		const size = SIZES.find((s) => text === s || text.startsWith(s + ' '));
+		if (size) return { size, kind: text.slice(size.length).trim() };
+		const space = text.indexOf(' ');
+		return space === -1
+			? { size: '', kind: text }
+			: { size: text.slice(0, space), kind: text.slice(space + 1) };
 	});
+	const setWeaponType = (size: string, kind: string) =>
+		update(
+			{ weapon_type: [size.trim(), kind.trim()].filter(Boolean).join(' ') },
+			key('weapon_type')
+		);
 
 	type Row = Record<string, unknown>;
 	const rows = (k: string) => (Array.isArray(f[k]) ? (f[k] as Row[]) : []);
@@ -133,39 +144,30 @@
 		<IdField {file} {index} />
 
 		{#if f.type === 'reaction'}
-			<label class="field">
-				<span>Trigger</span>
-				<input
-					class="input"
-					value={f.trigger ?? ''}
-					oninput={(e) => update({ trigger: e.currentTarget.value }, key('trigger'))}
-				/>
-			</label>
+			<RichText
+				label="Trigger"
+				lines={1}
+				value={f.trigger}
+				onchange={(v) => update({ trigger: v }, key('trigger'))}
+			/>
 		{/if}
 
 		{#if f.type === 'tech'}
 			<div class="grid grid-cols-3 gap-3">
-				<label class="field">
-					<span>Tech type</span>
-					<select
-						class="select"
-						value={f.tech_type ?? 'Quick'}
-						onchange={(e) => update({ tech_type: e.currentTarget.value })}
-					>
-						<option>Quick</option>
-						<option>Full</option>
-					</select>
-				</label>
+				<ChoiceInput
+					label="Tech type"
+					value={String(f.tech_type ?? 'Quick')}
+					options={['Quick', 'Full']}
+					onchange={(v) => update({ tech_type: v }, key('tech_type'))}
+				/>
 				<TierInput
 					label="Attack bonus"
 					value={f.attack_bonus}
-					tiered
 					onchange={(v) => update({ attack_bonus: v }, key('attack_bonus'))}
 				/>
 				<TierInput
 					label="Accuracy"
 					value={f.accuracy}
-					tiered
 					onchange={(v) => update({ accuracy: v }, key('accuracy'))}
 				/>
 			</div>
@@ -173,32 +175,18 @@
 
 		{#if f.type === 'weapon'}
 			<div class="grid grid-cols-2 gap-3 md:grid-cols-5">
-				<label class="field">
-					<span>Size</span>
-					<select
-						class="select"
-						value={weaponParts.size ?? ''}
-						onchange={(e) =>
-							update({
-								weapon_type: `${e.currentTarget.value} ${weaponParts.kind || 'Rifle'}`
-							})}
-					>
-						{#each SIZES as s (s)}<option>{s}</option>{/each}
-					</select>
-				</label>
-				<label class="field">
-					<span>Weapon</span>
-					<select
-						class="select"
-						value={weaponParts.kind}
-						onchange={(e) =>
-							update({
-								weapon_type: `${weaponParts.size ?? 'Main'} ${e.currentTarget.value}`
-							})}
-					>
-						{#each WEAPON_KINDS as k (k)}<option>{k}</option>{/each}
-					</select>
-				</label>
+				<ChoiceInput
+					label="Size"
+					value={weaponParts.size}
+					options={SIZES}
+					onchange={(v) => setWeaponType(v, weaponParts.kind)}
+				/>
+				<ChoiceInput
+					label="Weapon"
+					value={weaponParts.kind}
+					options={WEAPON_KINDS}
+					onchange={(v) => setWeaponType(weaponParts.size, v)}
+				/>
 				<TierInput
 					label="Attacks"
 					value={f.attacks}
@@ -208,39 +196,31 @@
 				<TierInput
 					label="Attack bonus"
 					value={f.attack_bonus}
-					tiered
 					onchange={(v) => update({ attack_bonus: v }, key('attack_bonus'))}
 				/>
 				<TierInput
 					label="Accuracy"
 					value={f.accuracy}
-					tiered
 					onchange={(v) => update({ accuracy: v }, key('accuracy'))}
 				/>
 			</div>
-			{#if weaponParts.custom}
-				<p class="text-xs text-warning-500">
-					Weapon type "{weaponParts.custom}" is not a size + weapon pair. Pick both above to replace
-					it.
-				</p>
-			{/if}
 
 			<div class="grid gap-3 md:grid-cols-2">
 				<div class="field">
 					<span>Damage</span>
 					{#each rows('damage') as d, i (i)}
-						<div class="flex gap-1">
-							<select
-								class="select w-32"
-								aria-label="Damage type"
-								value={d.type ?? 'Kinetic'}
-								onchange={(e) => setRow('damage', i, { ...d, type: e.currentTarget.value })}
-							>
-								{#each DAMAGE_TYPES as t (t)}<option>{t}</option>{/each}
-							</select>
+						<div class="flex items-start gap-1">
+							<ChoiceInput
+								class="w-36 shrink-0"
+								placeholder="Damage type"
+								value={String(d.type ?? 'Kinetic')}
+								options={DAMAGE_TYPES}
+								onchange={(v) => setRow('damage', i, { ...d, type: v })}
+							/>
 							<TierInput
+								class="flex-1"
 								value={d.val}
-								placeholder="2/3/4 or 1d6"
+								placeholder="Damage, e.g. 4 or 1d6+2"
 								onchange={(v) => setRow('damage', i, { ...d, val: v ?? 0 })}
 							/>
 							<button
@@ -263,18 +243,18 @@
 				<div class="field">
 					<span>Range</span>
 					{#each rows('range') as r, i (i)}
-						<div class="flex gap-1">
-							<select
-								class="select w-32"
-								aria-label="Range type"
-								value={r.type ?? 'Range'}
-								onchange={(e) => setRow('range', i, { ...r, type: e.currentTarget.value })}
-							>
-								{#each RANGE_TYPES as t (t)}<option>{t}</option>{/each}
-							</select>
+						<div class="flex items-start gap-1">
+							<ChoiceInput
+								class="w-36 shrink-0"
+								placeholder="Range type"
+								value={String(r.type ?? 'Range')}
+								options={RANGE_TYPES}
+								onchange={(v) => setRow('range', i, { ...r, type: v })}
+							/>
 							<TierInput
+								class="flex-1"
 								value={r.val}
-								placeholder="10"
+								placeholder="Range, e.g. 10"
 								onchange={(v) => setRow('range', i, { ...r, val: v ?? 0 })}
 							/>
 							<button
@@ -295,14 +275,11 @@
 			</div>
 		{/if}
 
-		<label class="field">
-			<span>Effect</span>
-			<textarea
-				class="textarea"
-				rows="3"
-				value={f.effect ?? ''}
-				oninput={(e) => update({ effect: e.currentTarget.value }, key('effect'))}></textarea>
-		</label>
+		<RichText
+			label="Effect"
+			value={f.effect}
+			onchange={(v) => update({ effect: v }, key('effect'))}
+		/>
 
 		{#if f.type === 'weapon'}
 			<div class="grid gap-3 md:grid-cols-2">
@@ -315,14 +292,12 @@
 							onchange={(v) => update({ [k]: v }, key(k))}
 						/>
 					{:else if k === 'on_hit' || k === 'on_crit' || f[k]}
-						<label class="field">
-							<span>{k.replace('_', ' ')}</span>
-							<input
-								class="input"
-								value={(f[k] as string) ?? ''}
-								oninput={(e) => update({ [k]: e.currentTarget.value || undefined }, key(k))}
-							/>
-						</label>
+						<RichText
+							label={k.replace('_', ' ')}
+							lines={1}
+							value={f[k]}
+							onchange={(v) => update({ [k]: v || undefined }, key(k))}
+						/>
 					{/if}
 				{/each}
 			</div>

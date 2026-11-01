@@ -4,6 +4,7 @@
 	import { addListItem, duplicate, removeRecord, setName, setRecord } from '../model/ops';
 	import IdField from './IdField.svelte';
 	import IssueList from './IssueList.svelte';
+	import RichText from './RichText.svelte';
 	import { listFields, listTitles } from './listFields';
 
 	interface Props {
@@ -109,108 +110,112 @@
 					</label>
 					<div class="md:col-span-2"><IdField {file} index={i} /></div>
 					{#each fields as f (f.key)}
-						<label class="field {f.wide ? 'md:col-span-2' : ''}">
-							<span>{f.label}</span>
-							{#if f.kind === 'textarea'}
-								<textarea
-									class="textarea"
-									rows="3"
-									value={String(item[f.key] ?? '')}
-									oninput={(e) => update(i, { [f.key]: e.currentTarget.value }, key(i, f.key))}
-								></textarea>
-							{:else if f.kind === 'select'}
-								<select
-									class="select"
-									value={String(item[f.key] ?? '')}
-									onchange={(e) => update(i, { [f.key]: e.currentTarget.value })}
-								>
-									{#each f.options ?? [] as o (o)}<option value={o}>{o || 'Any'}</option>{/each}
-								</select>
-							{:else if f.kind === 'checkbox'}
-								<input
-									type="checkbox"
-									class="checkbox"
-									checked={!!item[f.key]}
-									onchange={(e) => update(i, { [f.key]: e.currentTarget.checked || undefined })}
+						{#if f.kind === 'textarea'}
+							<div class={f.wide ? 'md:col-span-2' : ''}>
+								<RichText
+									label={f.label}
+									lines={f.wide ? 3 : 2}
+									value={item[f.key]}
+									onchange={(v) => update(i, { [f.key]: v }, key(i, f.key))}
 								/>
-							{:else if f.kind === 'number'}
-								<input
-									class="input"
-									type="number"
-									value={item[f.key] ?? ''}
-									oninput={(e) =>
-										update(
-											i,
-											{
-												[f.key]:
-													e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value)
-											},
-											key(i, f.key)
-										)}
-								/>
-							{:else if f.kind === 'results'}
-								<div class="flex flex-col gap-1">
-									{#each results(i) as r, j (j)}
-										<div class="grid grid-cols-[4rem_4rem_10rem_1fr_auto] gap-1">
-											{#each ['min', 'max'] as const as k (k)}
-												<input
-													class="input"
-													type="number"
-													aria-label={k}
-													value={r[k]}
-													oninput={(e) =>
-														update(
-															i,
-															{
-																results: results(i).map((x, n) =>
-																	n === j ? { ...x, [k]: Number(e.currentTarget.value) } : x
-																)
-															},
-															key(i, `r${j}${k}`)
-														)}
-												/>
-											{/each}
-											{#each ['title', 'result'] as const as k (k)}
-												<input
-													class="input"
-													aria-label={k}
-													placeholder={k}
-													value={r[k] ?? ''}
-													oninput={(e) =>
-														update(
-															i,
-															{
-																results: results(i).map((x, n) =>
-																	n === j ? { ...x, [k]: e.currentTarget.value } : x
-																)
-															},
-															key(i, `r${j}${k}`)
-														)}
-												/>
-											{/each}
-											<button
-												type="button"
-												class="btn-icon preset-tonal btn-icon-sm"
-												aria-label="Remove result"
-												onclick={() => update(i, { results: results(i).filter((_, n) => n !== j) })}
-												>✕</button
-											>
-										</div>
-									{/each}
-									<button
-										type="button"
-										class="btn self-start preset-tonal btn-sm"
-										onclick={() => {
-											const last = results(i).at(-1);
-											const min = last ? last.max + 1 : 1;
-											update(i, {
-												results: [...results(i), { min, max: min, title: '', result: '' }]
-											});
-										}}>+ Result</button
+							</div>
+						{:else}
+							<label class="field {f.wide ? 'md:col-span-2' : ''}">
+								<span>{f.label}</span>
+								{#if f.kind === 'select'}
+									<select
+										class="select"
+										value={String(item[f.key] ?? '')}
+										onchange={(e) => update(i, { [f.key]: e.currentTarget.value })}
 									>
-								</div>
-							{/if}
-						</label>
+										{#each f.options ?? [] as o (o)}<option value={o}>{o || 'Any'}</option>{/each}
+									</select>
+								{:else if f.kind === 'checkbox'}
+									<input
+										type="checkbox"
+										class="checkbox"
+										checked={!!item[f.key]}
+										onchange={(e) => update(i, { [f.key]: e.currentTarget.checked || undefined })}
+									/>
+								{:else if f.kind === 'number'}
+									<input
+										class="input"
+										type="number"
+										value={item[f.key] ?? ''}
+										oninput={(e) =>
+											update(
+												i,
+												{
+													[f.key]:
+														e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value)
+												},
+												key(i, f.key)
+											)}
+									/>
+								{:else if f.kind === 'results'}
+									<div class="flex flex-col gap-1">
+										{#each results(i) as r, j (j)}
+											<div class="grid grid-cols-[4rem_4rem_10rem_1fr_auto] gap-1">
+												{#each ['min', 'max'] as const as k (k)}
+													<input
+														class="input"
+														type="number"
+														aria-label={k}
+														value={r[k]}
+														oninput={(e) =>
+															update(
+																i,
+																{
+																	results: results(i).map((x, n) =>
+																		n === j ? { ...x, [k]: Number(e.currentTarget.value) } : x
+																	)
+																},
+																key(i, `r${j}${k}`)
+															)}
+													/>
+												{/each}
+												{#each ['title', 'result'] as const as k (k)}
+													<input
+														class="input"
+														aria-label={k}
+														placeholder={k}
+														value={r[k] ?? ''}
+														oninput={(e) =>
+															update(
+																i,
+																{
+																	results: results(i).map((x, n) =>
+																		n === j ? { ...x, [k]: e.currentTarget.value } : x
+																	)
+																},
+																key(i, `r${j}${k}`)
+															)}
+													/>
+												{/each}
+												<button
+													type="button"
+													class="btn-icon preset-tonal btn-icon-sm"
+													aria-label="Remove result"
+													onclick={() =>
+														update(i, { results: results(i).filter((_, n) => n !== j) })}>✕</button
+												>
+											</div>
+										{/each}
+										<button
+											type="button"
+											class="btn self-start preset-tonal btn-sm"
+											onclick={() => {
+												const last = results(i).at(-1);
+												const min = last ? last.max + 1 : 1;
+												update(i, {
+													results: [...results(i), { min, max: min, title: '', result: '' }]
+												});
+											}}>+ Result</button
+										>
+									</div>
+								{/if}
+							</label>
+						{/if}
 					{/each}
 					<div class="md:col-span-2"><IssueList {issues} /></div>
 				</div>

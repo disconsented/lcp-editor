@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { usePack, useSelection } from '../client/context';
 	import { setName, setRecord } from '../model/ops';
+	import ChoiceInput from './ChoiceInput.svelte';
 	import IdField from './IdField.svelte';
+	import RichText from './RichText.svelte';
 	import TierInput from './TierInput.svelte';
+	import { tierCells, type TierValue } from './tiers';
 
 	interface Props {
 		file: string;
@@ -48,23 +51,12 @@
 		update({ stats: next }, key(`stats.${stat}`));
 	}
 
-	/** Size is a list of allowed sizes per tier: `1/1/2`, or `1|2/2/3` for a choice. */
-	const sizeText = $derived.by(() => {
-		const s = stats.size;
-		if (Array.isArray(s))
-			return s.map((t) => (Array.isArray(t) ? t.join('|') : String(t))).join('/');
-		return s === undefined ? '' : String(s);
-	});
-	function setSize(text: string) {
-		const tiers = text.split('/').map((t) =>
-			t
-				.split('|')
-				.map((v) => Number(v.trim()))
-				.filter((n) => [0.5, 1, 2, 3].includes(n))
+	/** Size is a list of allowed sizes per tier: `[[1], [1, 2], [2]]`. */
+	function sizeTiers(v: TierValue | undefined): TierValue | undefined {
+		if (v === undefined) return undefined;
+		return tierCells(v).map((c) =>
+			(Array.isArray(c) ? c : c === undefined ? [] : [c]).filter((n) => typeof n === 'number')
 		);
-		if (tiers.every((t) => t.length === 0)) return setStat('size', undefined);
-		while (tiers.length < 3) tiers.push(tiers[tiers.length - 1]);
-		setStat('size', tiers.slice(0, 3));
 	}
 </script>
 
@@ -82,29 +74,21 @@
 				}}
 			/>
 		</label>
-		<label class="field">
-			<span>Role</span>
-			<select
-				class="select capitalize"
-				value={String(c.role ?? '')}
-				onchange={(e) => update({ role: e.currentTarget.value })}
-			>
-				{#each ROLES as r (r)}<option value={r}>{r}</option>{/each}
-			</select>
-		</label>
+		<ChoiceInput
+			label="Role"
+			value={String(c.role ?? '')}
+			options={ROLES}
+			onchange={(v) => update({ role: v }, key('role'))}
+		/>
 	</div>
 	<IdField {file} {index} />
 	<div class="grid gap-3 md:grid-cols-2">
 		{#each ['flavor', 'tactics'] as k (k)}
-			<label class="field">
-				<span>{k}</span>
-				<textarea
-					class="textarea"
-					rows="3"
-					value={String(info[k] ?? '')}
-					oninput={(e) => update({ info: { ...info, [k]: e.currentTarget.value } }, key(k))}
-				></textarea>
-			</label>
+			<RichText
+				label={k}
+				value={info[k]}
+				onchange={(v) => update({ info: { ...info, [k]: v } }, key(k))}
+			/>
 		{/each}
 	</div>
 	<label class="field">
@@ -117,20 +101,17 @@
 		/>
 	</label>
 	<div class="field">
-		<span>Stats (tier 1/2/3, or one value for all tiers)</span>
+		<span>Stats</span>
 		<div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
 			{#each STATS as [k, label] (k)}
-				<TierInput {label} value={stats[k]} tiered onchange={(v) => setStat(k, v)} />
+				<TierInput {label} value={stats[k]} onchange={(v) => setStat(k, v)} />
 			{/each}
-			<label class="field">
-				<span>Size</span>
-				<input
-					class="input font-mono"
-					placeholder="1/1/2"
-					value={sizeText}
-					onchange={(e) => setSize(e.currentTarget.value)}
-				/>
-			</label>
+			<TierInput
+				label="Size"
+				value={stats.size}
+				normalize={sizeTiers}
+				onchange={(v) => setStat('size', v)}
+			/>
 		</div>
 	</div>
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RichText from './RichText.svelte';
 	import { usePack } from '../client/context';
 	import { MANIFEST } from '../model/files';
 	import type { Dependency, Manifest } from '../model/types';
@@ -82,15 +83,13 @@
 				</div>
 			</label>
 		{/each}
-		<label class="field md:col-span-2">
-			<span>Description</span>
-			<textarea
-				class="textarea"
-				rows="3"
-				value={m.description ?? ''}
-				oninput={(e) => update({ description: e.currentTarget.value }, 'manifest:description')}
-			></textarea>
-		</label>
+		<div class="md:col-span-2">
+			<RichText
+				label="Description"
+				value={m.description}
+				onchange={(v) => update({ description: v }, 'manifest:description')}
+			/>
+		</div>
 		<label class="flex items-center gap-2 text-sm">
 			<input
 				type="checkbox"

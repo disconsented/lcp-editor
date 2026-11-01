@@ -126,3 +126,48 @@ test('exports V2 for Foundry', async ({ request }) => {
 		'tags.json'
 	]);
 });
+
+const sniper = async () => ((await readPackFile('npcc_vtp_sniper.json')) as Rec[])[1];
+
+test('formats effect text as the HTML Comp/Con and Foundry render', async ({ page }) => {
+	await open(page, '#classes:npcc_vtp_sniper.json:1');
+	const effect = page.getByLabel('Effect', { exact: true });
+	await effect.click();
+	await page.keyboard.type('Deals ');
+	await page.keyboard.press('ControlOrMeta+b');
+	await page.keyboard.type('2');
+	await page.keyboard.press('ControlOrMeta+b');
+	await page.keyboard.press('Enter');
+	await page
+		.getByRole('toolbar', { name: 'Effect formatting' })
+		.getByRole('button', { name: 'HORUS', exact: true })
+		.click();
+	await page.keyboard.type('glitch');
+	await expect
+		.poll(async () => (await sniper()).effect)
+		.toBe('Deals <b>2</b><br><code class="horus">glitch</code>');
+});
+
+test('dropdowns list every option and also take custom values', async ({ page }) => {
+	await open(page, '#classes:npcc_vtp_sniper.json:1');
+	const weapon = page.getByRole('combobox', { name: 'Weapon' });
+	await weapon.click();
+	await page.getByRole('option', { name: 'Cannon' }).click();
+	await expect.poll(async () => (await sniper()).weapon_type).toBe('Heavy Cannon');
+	await weapon.fill('Spinal Lance');
+	await expect.poll(async () => (await sniper()).weapon_type).toBe('Heavy Spinal Lance');
+});
+
+test('tiered values switch between flat and per tier', async ({ page }) => {
+	await open(page, '#classes:npcc_vtp_sniper.json:1');
+	const bonus = page.getByLabel('Attack bonus', { exact: true });
+	await bonus.fill('2');
+	await expect.poll(async () => (await sniper()).attack_bonus).toBe(2);
+	await page.getByRole('button', { name: 'Attack bonus per tier' }).click();
+	await page.getByLabel('Attack bonus tier 3').fill('4');
+	await expect.poll(async () => (await sniper()).attack_bonus).toEqual([2, 2, 4]);
+	await page.getByLabel('Accuracy', { exact: true }).fill('1/2/3');
+	await page.getByLabel('Accuracy', { exact: true }).blur();
+	await expect(page.getByLabel('Accuracy tier 2')).toHaveValue('2');
+	await expect.poll(async () => (await sniper()).accuracy).toEqual([1, 2, 3]);
+});

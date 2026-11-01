@@ -129,7 +129,9 @@
 							>
 						{/if}
 						{#if !open && f.effect}
-							<span class="min-w-0 truncate text-sm opacity-60">{f.effect}</span>
+							<span class="min-w-0 truncate text-sm opacity-60"
+								>{f.effect.replace(/<[^>]*>/g, ' ')}</span
+							>
 						{/if}
 					</button>
 					<button

@@ -1,0 +1,62 @@
+<script lang="ts">
+	import { Combobox, Portal, useListCollection } from '@skeletonlabs/skeleton-svelte';
+
+	interface Props {
+		value: string;
+		options: string[];
+		onchange: (value: string) => void;
+		label?: string;
+		placeholder?: string;
+		class?: string;
+	}
+
+	/**
+	 * A dropdown that also takes any text. The list always shows every option,
+	 * so picking one never needs a search.
+	 */
+	let { value, options, onchange, label, placeholder = '', class: cls = '' }: Props = $props();
+
+	const collection = $derived(
+		useListCollection({ items: options, itemToString: (x) => x, itemToValue: (x) => x })
+	);
+	const custom = $derived(value !== '' && !options.includes(value));
+</script>
+
+<Combobox
+	class="field gap-1 {cls}"
+	{collection}
+	{placeholder}
+	inputValue={value}
+	value={options.includes(value) ? [value] : []}
+	allowCustomValue
+	openOnClick
+	inputBehavior="none"
+	selectionBehavior="preserve"
+	positioning={{ sameWidth: false, placement: 'bottom-start' }}
+	onInputValueChange={(d) => {
+		if ((d.reason === 'input-change' || d.reason === 'item-select') && d.inputValue !== value)
+			onchange(d.inputValue);
+	}}
+	onValueChange={(d) => {
+		if (d.value[0] !== undefined && d.value[0] !== value) onchange(d.value[0]);
+	}}
+>
+	{#if label}<Combobox.Label class="field-label">{label}</Combobox.Label>{/if}
+	<Combobox.Control>
+		<Combobox.Input class="pr-9 {custom ? 'italic' : ''}" title={custom ? 'Custom value' : ''} />
+		<Combobox.Trigger />
+	</Combobox.Control>
+	<Portal>
+		<Combobox.Positioner class="z-50">
+			<Combobox.Content class="max-h-72 min-w-40 overflow-y-auto">
+				{#each options as o (o)}
+					<Combobox.Item item={o}>
+						<Combobox.ItemText>{o}</Combobox.ItemText>
+						<Combobox.ItemIndicator />
+					</Combobox.Item>
+				{/each}
+				<p class="px-2 pt-1 text-xs opacity-60">Or type any value.</p>
+			</Combobox.Content>
+		</Combobox.Positioner>
+	</Portal>
+</Combobox>

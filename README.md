@@ -24,6 +24,15 @@ Keys: `Ctrl+K` go to any record, `Alt+1`..`Alt+5` add a trait/system/reaction/
 tech/weapon to the open template or class, `Alt+↑/↓` next/previous feature,
 `Ctrl+D` duplicate, `Ctrl+Z`/`Ctrl+Shift+Z` undo/redo, `Ctrl+S` save now.
 
+Prose fields (effects, descriptions, flavor) use a rich text editor that
+stores the HTML Comp/Con and Foundry render: `<b>`, `<i>`, `<u>`, `<s>`, `<br>`
+for Enter, lists, and the HORUS styles (`<code class="horus">`,
+`<span class="horus--subtle">`; `horus--very--subtle` shows in Foundry only and
+`ra-quiet` in Comp/Con only). `</>` edits the HTML directly. Dropdowns list every
+known option and also take any typed value. Tiered values (stats, damage,
+accuracy) are one value for all tiers or one per tier; typing `2/3/4` in the
+flat box splits it.
+
 ### IDs
 
 You do not type IDs. Set **Item prefix** in Pack settings once; new records get

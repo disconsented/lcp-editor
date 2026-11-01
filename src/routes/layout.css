@@ -14,6 +14,66 @@ body {
 .field {
 	@apply flex flex-col gap-1;
 }
-.field > span {
+.field > span,
+.field-label {
 	@apply text-xs font-semibold tracking-wide uppercase opacity-70;
+}
+
+/*
+ * Skeleton leaves `padding-inline` off `.select` so the native arrow keeps its
+ * place, and the Tailwind reset sets it to 0. Pad the start side only.
+ */
+.select {
+	padding-inline-start: calc((var(--field-size) - --spacing(0.5)) / 2 + var(--spacing));
+}
+
+/* Rich text: the editor body sits inside an `.input` frame. */
+.rich {
+	--field-size: var(--text-base);
+	line-height: 1.5;
+}
+.rich .rich-body {
+	@apply px-3 py-2 outline-none;
+	min-height: calc(var(--rich-lines, 3) * 1.5em + 1rem);
+}
+.rich .rich-body ul {
+	@apply list-disc pl-6;
+}
+.rich .rich-body ol {
+	@apply list-decimal pl-6;
+}
+.rich .rich-body p + p {
+	@apply mt-2;
+}
+.rich .rich-body a {
+	@apply underline;
+}
+
+/*
+ * Previews of the text styles Comp/Con and Foundry give these classes. The
+ * real ones animate; a still preview is enough to see where they apply.
+ */
+.rich code,
+.horus-btn {
+	@apply rounded-sm bg-surface-500/20 px-1 font-mono;
+}
+.rich code.horus,
+.horus-btn {
+	@apply rounded-none bg-black tracking-wider text-white;
+}
+.rich .horus--subtle,
+button.horus--subtle {
+	text-shadow:
+		1px -1px #ff000099,
+		-1px 1px #00ffff99;
+}
+.rich .horus--very--subtle,
+button.horus--very--subtle {
+	text-shadow:
+		1px -1px #ff000055,
+		-1px 1px #00ffff55;
+}
+.rich .ra-quiet,
+button.ra-quiet {
+	@apply font-mono font-bold;
 }
