@@ -18,6 +18,7 @@
 	import DamageRows from './forms/DamageRows.svelte';
 	import DeployableList from './forms/DeployableList.svelte';
 	import Flags from './forms/Flags.svelte';
+	import { FEATURE_TYPE_HINTS } from './forms/hints';
 	import { NEW_ITEM, WEAPON_SIZES, WEAPON_TYPES } from './forms/options';
 	import RangeRows from './forms/RangeRows.svelte';
 	import SynergyList from './forms/SynergyList.svelte';
@@ -154,6 +155,7 @@
 								? 'text-white'
 								: 'bg-surface-800 text-surface-300 hover:text-surface-50'}"
 							style:background-color={on ? featureColor({ ...f, type: t }) : undefined}
+							title={FEATURE_TYPE_HINTS[t]}
 							onclick={() => changeType(t)}>{t}</button
 						>
 					{/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ACTIVATION_HINTS } from './hints';
 	import type { TagRef } from '../../model/types';
 	import ChoiceInput from '../ChoiceInput.svelte';
 	import RichText from '../RichText.svelte';
@@ -76,6 +77,7 @@
 						{label}
 						value={String(d[k] ?? '')}
 						options={ACTIVATIONS}
+						hints={ACTIVATION_HINTS}
 						onchange={(v) => update({ [k]: v || undefined })}
 					/>
 				{/each}

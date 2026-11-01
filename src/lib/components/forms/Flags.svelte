@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { FLAG_HINTS } from './hints';
+
 	type Rec = Record<string, unknown>;
 	interface Props {
 		value: Rec;
@@ -19,7 +21,7 @@
 
 <div class="flex flex-wrap gap-3 text-xs text-surface-300">
 	{#each keys as k (k)}
-		<label class="flex items-center gap-1.5">
+		<label class="flex items-center gap-1.5" title={FLAG_HINTS[k]}>
 			<input
 				type="checkbox"
 				class="checkbox"

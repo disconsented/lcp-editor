@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SYNERGY_HINTS, SYSTEM_TYPE_HINTS } from './hints';
 	import RichText from '../RichText.svelte';
 	import ChipToggles from './ChipToggles.svelte';
 	import {
@@ -36,6 +37,7 @@
 				label="Shown at"
 				value={s.locations as string[] | undefined}
 				options={SYNERGY_LOCATIONS}
+				hints={SYNERGY_HINTS}
 				onchange={(v) => put({ ...s, locations: v ?? [] })}
 			/>
 			<RichText
@@ -63,6 +65,7 @@
 						label="System types"
 						value={s.system_types as string[] | undefined}
 						options={SYSTEM_TYPES}
+						hints={SYSTEM_TYPE_HINTS}
 						onchange={(v) => put({ ...s, system_types: v })}
 					/>
 				</div>

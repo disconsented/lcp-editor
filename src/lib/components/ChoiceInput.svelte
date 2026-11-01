@@ -10,6 +10,8 @@
 		class?: string;
 		/** Text shown in the list for an option, when it differs from the stored value. */
 		describe?: (value: string) => string;
+		/** Tooltip for an option, saying where or how it applies. */
+		hints?: Record<string, string>;
 	}
 
 	/**
@@ -23,7 +25,8 @@
 		label,
 		placeholder = '',
 		class: cls = '',
-		describe
+		describe,
+		hints = {}
 	}: Props = $props();
 
 	const collection = $derived(
@@ -56,7 +59,7 @@
 		<Combobox.Input
 			aria-label={label ? undefined : placeholder || undefined}
 			class="pr-9 {custom ? 'italic' : ''}"
-			title={custom ? 'Custom value' : ''}
+			title={custom ? 'Custom value' : (hints[value] ?? '')}
 		/>
 		<Combobox.Trigger />
 	</Combobox.Control>
@@ -64,12 +67,13 @@
 		<Combobox.Positioner class="z-50">
 			<Combobox.Content class="max-h-72 min-w-40 overflow-y-auto">
 				{#each options as o (o)}
-					<Combobox.Item item={o}>
+					<Combobox.Item item={o} title={hints[o]}>
 						<Combobox.ItemText
 							>{o}{#if describe && describe(o) !== o}<span class="ml-2 text-xs opacity-60"
 									>{describe(o)}</span
 								>{/if}</Combobox.ItemText
 						>
+						{#if hints[o]}<span class="text-xs opacity-50" aria-hidden="true">ⓘ</span>{/if}
 						<Combobox.ItemIndicator />
 					</Combobox.Item>
 				{/each}

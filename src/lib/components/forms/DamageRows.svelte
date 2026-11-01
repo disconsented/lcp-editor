@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DAMAGE_HINTS } from './hints';
 	import ChoiceInput from '../ChoiceInput.svelte';
 	import TierInput from '../TierInput.svelte';
 	import { asList, DAMAGE_TYPES, orNone, NEW_ITEM } from './options';
@@ -27,6 +28,7 @@
 				placeholder="Damage type"
 				value={String(d.type ?? '')}
 				options={DAMAGE_TYPES}
+				hints={DAMAGE_HINTS}
 				onchange={(v) => set({ ...d, type: v || undefined })}
 			/>
 			<TierInput

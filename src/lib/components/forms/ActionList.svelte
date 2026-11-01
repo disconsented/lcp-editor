@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ACTIVATION_HINTS, FREQUENCY_HINTS } from './hints';
 	import ChoiceInput from '../ChoiceInput.svelte';
 	import RichText from '../RichText.svelte';
 	import TierInput from '../TierInput.svelte';
@@ -41,6 +42,7 @@
 					label="Activation"
 					value={String(a.activation ?? '')}
 					options={ACTIVATIONS}
+					hints={ACTIVATION_HINTS}
 					onchange={(v) => update({ activation: v })}
 				/>
 				<ChoiceInput
@@ -48,6 +50,7 @@
 					placeholder="unlimited"
 					value={String(a.frequency ?? '')}
 					options={FREQUENCIES}
+					hints={FREQUENCY_HINTS}
 					onchange={(v) => update({ frequency: v || undefined })}
 				/>
 				<TierInput

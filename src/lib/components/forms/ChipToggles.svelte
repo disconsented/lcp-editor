@@ -6,10 +6,12 @@
 		label?: string;
 		/** Text shown for an option, when it differs from the stored value. */
 		describe?: (value: string) => string;
+		/** Tooltip for an option, saying where or how it applies. */
+		hints?: Record<string, string>;
 	}
 
 	/** Every option as a one-click chip; typed values are added with Enter. */
-	let { value, options, onchange, label, describe = (v) => v }: Props = $props();
+	let { value, options, onchange, label, describe = (v) => v, hints = {} }: Props = $props();
 
 	const list = $derived(value ?? []);
 	const all = $derived([...options, ...list.filter((v) => !options.includes(v))]);
@@ -30,6 +32,7 @@
 					? 'bg-secondary-500 text-secondary-contrast-500'
 					: 'bg-surface-800 text-surface-300 hover:text-surface-50'}"
 				aria-pressed={on}
+				title={hints[o]}
 				onclick={() => toggle(o)}>{describe(o)}</button
 			>
 		{/each}

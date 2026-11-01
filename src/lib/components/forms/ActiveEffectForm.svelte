@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ATTACK_HINTS, DURATION_HINTS, FREQUENCY_HINTS } from './hints';
 	import ChoiceInput from '../ChoiceInput.svelte';
 	import RichText from '../RichText.svelte';
 	import TierInput from '../TierInput.svelte';
@@ -37,12 +38,14 @@
 			placeholder="unlimited"
 			value={String(value.frequency ?? '')}
 			options={FREQUENCIES}
+			hints={FREQUENCY_HINTS}
 			onchange={(v) => update({ frequency: v || undefined })}
 		/>
 		<ChoiceInput
 			label="Lasts until"
 			value={String(value.duration ?? '')}
 			options={DURATIONS}
+			hints={DURATION_HINTS}
 			onchange={(v) => update({ duration: v || undefined })}
 		/>
 		<ChoiceInput
@@ -50,6 +53,7 @@
 			placeholder="any"
 			value={String(value.attack ?? '')}
 			options={ATTACK_KINDS}
+			hints={ATTACK_HINTS}
 			onchange={(v) => update({ attack: v || undefined })}
 		/>
 	</div>

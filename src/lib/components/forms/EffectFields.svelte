@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DURATION_HINTS, OTHER_HINTS, RESIST_HINTS, SAVE_HINTS } from './hints';
 	import { usePack } from '../../client/context';
 	import { statusGroups } from '../../client/refs';
 	import ChoiceInput from '../ChoiceInput.svelte';
@@ -58,6 +59,11 @@
 	}
 
 	const KINDS = ['resistance', 'immunity', 'vulnerability'] as const;
+	const KIND_HINTS = {
+		resistance: 'Takes half damage of this type.',
+		immunity: 'Takes no damage or effect of this type or status.',
+		vulnerability: 'Takes double damage of this type.'
+	};
 	const resistKind = (r: Rec) => KINDS.find((k) => r[k] !== undefined) ?? 'resistance';
 </script>
 
@@ -113,12 +119,14 @@
 							placeholder="Lasts until"
 							value={String(s.duration ?? '')}
 							options={DURATIONS}
+							hints={DURATION_HINTS}
 							onchange={(v) => put({ ...s, duration: v || undefined })}
 						/>
 						<ChoiceInput
 							placeholder="Save to avoid"
 							value={String(s.save ?? '')}
 							options={SAVES}
+							hints={SAVE_HINTS}
 							onchange={(v) => put({ ...s, save: v || undefined })}
 						/>
 					</div>
@@ -142,6 +150,7 @@
 						<ChoiceInput
 							value={kind}
 							options={[...KINDS]}
+							hints={KIND_HINTS}
 							onchange={(k) => {
 								const { [kind]: v, ...rest } = r;
 								put({ ...rest, [k]: v });
@@ -153,6 +162,7 @@
 							options={kind === 'immunity'
 								? [...RESIST_TYPES, ...statuses.map((x) => x.id)]
 								: RESIST_TYPES}
+							hints={RESIST_HINTS}
 							describe={(id) => statusName.get(id) ?? id}
 							onchange={(v) => put({ ...r, [kind]: v })}
 						/>
@@ -203,6 +213,7 @@
 							placeholder="Lasts until"
 							value={String(s.duration ?? '')}
 							options={DURATIONS}
+							hints={DURATION_HINTS}
 							onchange={(v) => put({ ...s, duration: v || undefined })}
 						/>
 					</div>
@@ -225,6 +236,7 @@
 						<ChoiceInput
 							value={String(o.type ?? '')}
 							options={OTHER_TYPES}
+							hints={OTHER_HINTS}
 							onchange={(v) => put({ ...o, type: v })}
 						/>
 						<TierInput value={o.val} placeholder="Amount" onchange={(v) => put({ ...o, val: v })} />
@@ -265,6 +277,7 @@
 				? String((value.save as Rec).stat ?? '')
 				: String(value.save ?? '')}
 			options={SAVES}
+			hints={SAVE_HINTS}
 			onchange={(v) =>
 				set('save')(
 					typeof value.save === 'object' && value.save

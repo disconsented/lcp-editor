@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { BONUS_HINTS, DAMAGE_HINTS, RANGE_HINTS, type Hints } from './hints';
 	import ChoiceInput from '../ChoiceInput.svelte';
 	import TierInput from '../TierInput.svelte';
 	import ChipToggles from './ChipToggles.svelte';
@@ -49,12 +50,12 @@
 			.filter(([k]) => !KNOWN.includes(k))
 			.map(([k, v]) => `${k}: ${JSON.stringify(v)}`);
 	const modeOf = (b: Rec) => (b.overwrite ? 2 : b.replace ? 1 : 0);
-	const FILTERS = [
-		['damage_types', 'Damage types', DAMAGE_TYPES],
-		['range_types', 'Range types', RANGE_TYPES],
+	const FILTERS: [string, string, string[], Hints?][] = [
+		['damage_types', 'Damage types', DAMAGE_TYPES, DAMAGE_HINTS],
+		['range_types', 'Range types', RANGE_TYPES, RANGE_HINTS],
 		['weapon_types', 'Weapon types', WEAPON_TYPES],
 		['weapon_sizes', 'Weapon sizes', WEAPON_SIZES]
-	] as const;
+	];
 </script>
 
 <RowList
@@ -72,6 +73,7 @@
 					placeholder="Bonus"
 					value={String(b.id ?? '')}
 					options={BONUS_IDS}
+					hints={BONUS_HINTS}
 					onchange={(v) => put({ ...b, id: v })}
 				/>
 				<TierInput
@@ -108,11 +110,12 @@
 					Only for: {filtered.map(([, l]) => l.toLowerCase()).join(', ') || 'everything'}
 				</summary>
 				<div class="mt-1 grid gap-1 md:grid-cols-2">
-					{#each FILTERS as [k, label, options] (k)}
+					{#each FILTERS as [k, label, options, hints] (k)}
 						<ChipToggles
 							{label}
 							value={b[k] as string[] | undefined}
 							{options}
+							{hints}
 							onchange={(v) => put({ ...b, [k]: v })}
 						/>
 					{/each}

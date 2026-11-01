@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { RANGE_HINTS } from './hints';
 	import ChoiceInput from '../ChoiceInput.svelte';
 	import TierInput from '../TierInput.svelte';
 	import { asList, orNone, RANGE_TYPES, NEW_ITEM } from './options';
@@ -26,6 +27,7 @@
 				placeholder="Range type"
 				value={String(r.type ?? '')}
 				options={RANGE_TYPES}
+				hints={RANGE_HINTS}
 				onchange={(v) => set({ ...r, type: v })}
 			/>
 			<TierInput
