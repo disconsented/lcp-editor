@@ -60,8 +60,8 @@
 	}
 </script>
 
-<div class="flex flex-col gap-3">
-	<div class="grid gap-3 md:grid-cols-[1fr_12rem]">
+<div class="flex flex-col gap-2">
+	<div class="grid gap-2 md:grid-cols-[1fr_12rem]">
 		<label class="field">
 			<span>Class name</span>
 			<input
@@ -82,10 +82,11 @@
 		/>
 	</div>
 	<IdField {file} {index} />
-	<div class="grid gap-3 md:grid-cols-2">
+	<div class="grid gap-2 md:grid-cols-2">
 		{#each ['flavor', 'tactics'] as k (k)}
 			<RichText
 				label={k}
+				lines={2}
 				value={info[k]}
 				onchange={(v) => update({ info: { ...info, [k]: v } }, key(k))}
 			/>

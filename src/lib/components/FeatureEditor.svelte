@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { SegmentedControl, Switch } from '@skeletonlabs/skeleton-svelte';
+	import { Switch } from '@skeletonlabs/skeleton-svelte';
+	import { featureColor } from '../client/colors';
 	import { usePack, useSelection } from '../client/context';
 	import { newFeature, setName, setRecord } from '../model/ops';
 	import {
@@ -110,8 +111,8 @@
 </script>
 
 {#if f}
-	<div class="flex flex-col gap-3">
-		<div class="flex flex-wrap items-end gap-3">
+	<div class="flex flex-col gap-2">
+		<div class="flex flex-wrap items-end gap-2">
 			<label class="field min-w-56 flex-1">
 				<span>Name</span>
 				<input
@@ -121,23 +122,27 @@
 					bind:this={nameInput}
 				/>
 			</label>
-			<SegmentedControl
-				value={f.type}
-				onValueChange={(d) => d.value && changeType(d.value as NpcFeatureType)}
-			>
-				<SegmentedControl.Control>
-					<SegmentedControl.Indicator />
+			<div class="field">
+				<span>Type</span>
+				<div class="flex" role="radiogroup" aria-label="Feature type">
 					{#each npcFeatureTypes as t (t)}
-						<SegmentedControl.Item value={t}>
-							<SegmentedControl.ItemText class="capitalize">{t}</SegmentedControl.ItemText>
-							<SegmentedControl.ItemHiddenInput />
-						</SegmentedControl.Item>
+						{@const on = f.type === t}
+						<button
+							type="button"
+							role="radio"
+							aria-checked={on}
+							class="px-2.5 py-1.5 text-[0.65rem] font-bold tracking-wider uppercase {on
+								? 'text-white'
+								: 'bg-surface-800 text-surface-300 hover:text-surface-50'}"
+							style:background-color={on ? featureColor({ ...f, type: t }) : undefined}
+							onclick={() => changeType(t)}>{t}</button
+						>
 					{/each}
-				</SegmentedControl.Control>
-			</SegmentedControl>
+				</div>
+			</div>
 			<Switch checked={!!f.base} onCheckedChange={(d) => update({ base: d.checked })}>
 				<Switch.Control><Switch.Thumb /></Switch.Control>
-				<Switch.Label>{f.base ? 'Base' : 'Optional'}</Switch.Label>
+				<Switch.Label class="text-xs">{f.base ? 'Base' : 'Optional'}</Switch.Label>
 				<Switch.HiddenInput />
 			</Switch>
 		</div>
@@ -153,7 +158,7 @@
 		{/if}
 
 		{#if f.type === 'tech'}
-			<div class="grid grid-cols-3 gap-3">
+			<div class="grid grid-cols-3 gap-2">
 				<ChoiceInput
 					label="Tech type"
 					value={String(f.tech_type ?? 'Quick')}
@@ -174,7 +179,7 @@
 		{/if}
 
 		{#if f.type === 'weapon'}
-			<div class="grid grid-cols-2 gap-3 md:grid-cols-5">
+			<div class="grid grid-cols-2 gap-2 md:grid-cols-5">
 				<ChoiceInput
 					label="Size"
 					value={weaponParts.size}
@@ -205,7 +210,7 @@
 				/>
 			</div>
 
-			<div class="grid gap-3 md:grid-cols-2">
+			<div class="grid gap-2 md:grid-cols-2">
 				<div class="field">
 					<span>Damage</span>
 					{#each rows('damage') as d, i (i)}
@@ -282,7 +287,7 @@
 		/>
 
 		{#if f.type === 'weapon'}
-			<div class="grid gap-3 md:grid-cols-2">
+			<div class="grid gap-2 md:grid-cols-2">
 				{#each ['on_hit', 'on_crit', 'on_attack', 'on_miss'] as k (k)}
 					{#if typeof f[k] === 'object' && f[k] !== null}
 						<JsonField
@@ -313,7 +318,7 @@
 				Advanced: {ADVANCED.filter((k) => f[k] !== undefined).join(', ') ||
 					'actions, bonuses, effects'}
 			</summary>
-			<div class="mt-2 grid gap-3 md:grid-cols-2">
+			<div class="mt-2 grid gap-2 md:grid-cols-2">
 				{#each ADVANCED as k (k)}
 					<JsonField label={k} value={f[k]} onchange={(v) => update({ [k]: v }, key(k))} />
 				{/each}

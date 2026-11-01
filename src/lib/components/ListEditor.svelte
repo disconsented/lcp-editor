@@ -49,7 +49,7 @@
 	});
 </script>
 
-<div class="flex flex-col gap-3">
+<div class="flex flex-col gap-2">
 	<div class="flex items-center gap-2">
 		<h2 class="h4">{listTitles[kind]} ({items.length})</h2>
 		<button type="button" class="btn preset-filled-primary-500 btn-sm" onclick={add}>+ Add</button>
@@ -93,7 +93,7 @@
 				>
 			</header>
 			{#if open}
-				<div class="grid gap-3 border-t border-surface-500/30 p-3 md:grid-cols-2">
+				<div class="grid gap-2 border-t border-surface-500/30 p-3 md:grid-cols-2">
 					<label class="field md:col-span-2">
 						<span>Name</span>
 						{#if open}

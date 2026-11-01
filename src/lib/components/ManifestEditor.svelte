@@ -67,7 +67,7 @@
 			This folder has no lcp_manifest.json. Fill in the fields below to make one.
 		</div>
 	{/if}
-	<div class="grid gap-3 md:grid-cols-2">
+	<div class="grid gap-2 md:grid-cols-2">
 		{#each TEXT as [k, label] (k)}
 			<label class="field">
 				<span>{label}</span>

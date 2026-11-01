@@ -10,6 +10,7 @@
 		setRecord
 	} from '../model/ops';
 	import { npcFeatureTypes, type NpcFeature, type NpcFeatureType } from '../model/types';
+	import { featureColor, roleColor } from '../client/colors';
 	import ClassHead from './ClassHead.svelte';
 	import FeatureEditor from './FeatureEditor.svelte';
 	import IssueList from './IssueList.svelte';
@@ -68,140 +69,160 @@
 			: 'template (an element with "template": true)'}. Fix the file on disk or use the raw view.
 	</div>
 {:else}
-	<div class="flex flex-col gap-4">
-		<section class="card preset-outlined-surface-500 p-4">
+	{@const head = items[headIndex]}
+	<div class="flex flex-col gap-3">
+		<section
+			class="clipped border-l-4 bg-surface-900 p-3"
+			style:border-color={isClass ? roleColor(head.role) : 'var(--color-primary-500)'}
+		>
 			{#if isClass}
 				<ClassHead {file} index={headIndex} />
 			{:else}
 				<TemplateHead {file} index={headIndex} />
 			{/if}
 			<IssueList issues={issuesAt(headIndex)} />
-			<div class="mt-3 flex justify-end">
+			<div class="mt-2 flex justify-end">
 				<button type="button" class="btn preset-tonal-error btn-sm" onclick={deleteCollection}>
 					Delete {isClass ? 'class' : 'template'}
 				</button>
 			</div>
 		</section>
 
-		<div class="flex flex-wrap items-center gap-2">
-			<h2 class="mr-2 h5">Features ({features.length})</h2>
-			<span class="text-sm opacity-70">Add</span>
-			<label class="flex items-center gap-1 text-sm">
+		<div class="flex flex-wrap items-center gap-1.5">
+			<h2 class="section-title mr-2">Features · {features.length}</h2>
+			<label class="mr-1 flex items-center gap-1 text-xs text-surface-300">
 				<input type="checkbox" class="checkbox" bind:checked={addBase} />
-				base
+				add as base
 			</label>
 			{#each npcFeatureTypes as t, n (t)}
 				<button
 					type="button"
-					class="btn preset-tonal-primary capitalize btn-sm"
-					title="Alt+{n + 1}"
+					class="btn px-2 text-xs font-semibold tracking-wider text-white uppercase btn-sm hover:brightness-125"
+					style:background-color={featureColor({ type: t })}
+					title="Add a {t} (Alt+{n + 1})"
 					onclick={() => add(t)}>+ {t}</button
 				>
 			{/each}
 		</div>
 
-		{#each features as { f, i } (i)}
-			{@const open = sel.view.file === file && sel.view.index === i}
-			{@const issues = issuesAt(i)}
-			<section
-				class="card preset-outlined-surface-500 {open ? 'border-primary-500' : ''}"
-				id="feature-{i}"
-				{@attach (el) => {
-					if (open) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-				}}
-			>
-				<header class="flex items-center gap-2 p-2">
-					<button
-						type="button"
-						class="flex min-w-0 flex-1 items-center gap-2 text-left"
-						onclick={() => sel.go({ section: sel.view.section, file, index: open ? undefined : i })}
+		<div class="flex flex-col gap-1.5">
+			{#each features as { f, i } (i)}
+				{@const open = sel.view.file === file && sel.view.index === i}
+				{@const issues = issuesAt(i)}
+				{@const color = featureColor(f as Rec)}
+				<section
+					class="clipped-small border-l-4 {open ? 'bg-surface-900' : 'bg-surface-900/60'}"
+					style:border-color={color}
+					id="feature-{i}"
+					{@attach (el) => {
+						if (open) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+					}}
+				>
+					<header
+						class="flex items-center gap-1 py-1 pr-1 pl-2"
+						style:background-color={open ? `color-mix(in oklch, ${color} 35%, transparent)` : ''}
 					>
-						<span class="badge preset-tonal capitalize">{f.type}</span>
-						<span class="max-w-[50%] shrink-0 truncate font-semibold">{f.name || '(no name)'}</span>
-						<span class="badge {f.base ? 'preset-filled-primary-500' : 'preset-tonal'}"
-							>{f.base ? 'base' : 'optional'}</span
+						<button
+							type="button"
+							class="flex min-w-0 flex-1 items-center gap-2 text-left"
+							onclick={() =>
+								sel.go({ section: sel.view.section, file, index: open ? undefined : i })}
 						>
-						{#if issues.length}
 							<span
-								class="badge {issues.some((x) => x.severity === 'error')
-									? 'preset-filled-error-500'
-									: 'preset-filled-warning-500'}">{issues.length}</span
+								class="w-16 shrink-0 text-[0.6rem] font-bold tracking-[0.15em] uppercase"
+								style:color={`color-mix(in oklch, ${color}, white 45%)`}>{f.type}</span
 							>
-						{/if}
-						{#if !open && f.effect}
-							<span class="min-w-0 truncate text-sm opacity-60"
-								>{f.effect.replace(/<[^>]*>/g, ' ')}</span
+							<span class="max-w-[50%] shrink-0 truncate text-sm font-semibold"
+								>{f.name || '(no name)'}</span
 							>
-						{/if}
-					</button>
-					<button
-						type="button"
-						class="btn px-2 btn-sm"
-						title={f.base ? 'Make optional' : 'Make base'}
-						onclick={() => pack.apply(setRecord(pack.files, file, i, { ...f, base: !f.base }))}
-						>{f.base ? '◆' : '◇'}</button
-					>
-					<button
-						type="button"
-						class="btn px-2 btn-sm"
-						title="Move up"
-						disabled={i <= 0 || i - 1 === headIndex}
-						onclick={() => swap(i, i - 1)}>↑</button
-					>
-					<button
-						type="button"
-						class="btn px-2 btn-sm"
-						title="Move down"
-						disabled={i >= items.length - 1}
-						onclick={() => swap(i, i + 1)}>↓</button
-					>
-					<button
-						type="button"
-						class="btn px-2 btn-sm"
-						title="Duplicate (Ctrl+D)"
-						onclick={() => {
-							const op = duplicate(pack.files, file, i);
-							pack.apply(op);
-							sel.follow(op.at, true);
-						}}>⧉</button
-					>
-					{#if others.length}
-						<select
-							class="select-sm select w-28"
-							aria-label="Move to"
-							value=""
-							onchange={(e) => {
-								const to = e.currentTarget.value;
-								if (!to) return;
-								const op = moveFeature(pack.files, file, i, to);
-								pack.apply(op);
-								sel.follow(op.at);
-							}}
+							{#if f.base}
+								<span
+									class="bg-surface-200 px-1 text-[0.6rem] font-bold tracking-wider text-surface-950 uppercase"
+									>base</span
+								>
+							{/if}
+							{#if issues.length}
+								<span
+									class="badge {issues.some((x) => x.severity === 'error')
+										? 'preset-filled-error-500'
+										: 'preset-filled-warning-500'}">{issues.length}</span
+								>
+							{/if}
+							{#if !open && f.effect}
+								<span class="min-w-0 truncate text-xs text-surface-300"
+									>{f.effect.replace(/<[^>]*>/g, ' ')}</span
+								>
+							{/if}
+						</button>
+						<button
+							type="button"
+							class="btn-icon btn-icon-sm hover:preset-tonal"
+							title={f.base ? 'Make optional' : 'Make base'}
+							onclick={() => pack.apply(setRecord(pack.files, file, i, { ...f, base: !f.base }))}
+							>{f.base ? '◆' : '◇'}</button
 						>
-							<option value="">Move to…</option>
-							{#each others as o (o)}
-								{@const head = (pack.files[o] as Rec[]).find((x) => x?.role || x?.template)}
-								<option value={o}>{head?.name ?? o}</option>
-							{/each}
-						</select>
+						<button
+							type="button"
+							class="btn-icon btn-icon-sm hover:preset-tonal"
+							title="Move up"
+							disabled={i <= 0 || i - 1 === headIndex}
+							onclick={() => swap(i, i - 1)}>↑</button
+						>
+						<button
+							type="button"
+							class="btn-icon btn-icon-sm hover:preset-tonal"
+							title="Move down"
+							disabled={i >= items.length - 1}
+							onclick={() => swap(i, i + 1)}>↓</button
+						>
+						<button
+							type="button"
+							class="btn-icon btn-icon-sm hover:preset-tonal"
+							title="Duplicate (Ctrl+D)"
+							onclick={() => {
+								const op = duplicate(pack.files, file, i);
+								pack.apply(op);
+								sel.follow(op.at, true);
+							}}>⧉</button
+						>
+						{#if others.length}
+							<select
+								class="select w-28 py-0.5 text-xs"
+								aria-label="Move to"
+								value=""
+								onchange={(e) => {
+									const to = e.currentTarget.value;
+									if (!to) return;
+									const op = moveFeature(pack.files, file, i, to);
+									pack.apply(op);
+									sel.follow(op.at);
+								}}
+							>
+								<option value="">Move to…</option>
+								{#each others as o (o)}
+									{@const other = (pack.files[o] as Rec[]).find((x) => x?.role || x?.template)}
+									<option value={o}>{other?.name ?? o}</option>
+								{/each}
+							</select>
+						{/if}
+						<button
+							type="button"
+							class="btn-icon btn-icon-sm hover:preset-filled-error-500"
+							title="Delete"
+							onclick={() => {
+								pack.apply(removeRecord(pack.files, file, i));
+								if (open) sel.go({ ...sel.view, index: undefined });
+							}}>✕</button
+						>
+					</header>
+					{#if open}
+						<div class="px-3 pt-2 pb-4">
+							<FeatureEditor {file} index={i} />
+							<IssueList {issues} />
+						</div>
 					{/if}
-					<button
-						type="button"
-						class="btn preset-tonal-error px-2 btn-sm"
-						title="Delete"
-						onclick={() => {
-							pack.apply(removeRecord(pack.files, file, i));
-							if (open) sel.go({ ...sel.view, index: undefined });
-						}}>✕</button
-					>
-				</header>
-				{#if open}
-					<div class="border-t border-surface-500/30 p-3">
-						<FeatureEditor {file} index={i} />
-						<IssueList {issues} />
-					</div>
-				{/if}
-			</section>
-		{/each}
+				</section>
+			{/each}
+		</div>
 	</div>
 {/if}

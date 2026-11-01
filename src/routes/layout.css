@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 @import '@skeletonlabs/skeleton';
 @import '@skeletonlabs/skeleton-svelte';
-@import '@skeletonlabs/skeleton/themes/cerberus';
+@import '@fontsource-variable/inter';
+@import '../lib/theme/gms.css';
 
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
 
@@ -9,14 +10,40 @@ html,
 body {
 	height: 100%;
 }
+body {
+	font-feature-settings: 'cv11', 'ss01';
+}
 
 /* Dense forms: this is a data-entry tool. */
+.input,
+.select,
+.textarea,
+[data-scope='combobox'][data-part='input'] {
+	--field-size: var(--text-sm);
+}
 .field {
-	@apply flex flex-col gap-1;
+	@apply flex min-w-0 flex-col gap-0.5;
 }
 .field > span,
 .field-label {
-	@apply text-xs font-semibold tracking-wide uppercase opacity-70;
+	@apply text-[0.65rem] font-bold tracking-[0.12em] text-surface-300 uppercase;
+}
+
+/* Comp/Con cuts the bottom-right corner of its panels (src/ui/style/clip.css). */
+.clipped {
+	clip-path: polygon(100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 0);
+}
+.clipped-small {
+	clip-path: polygon(100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 0);
+}
+
+/* A section heading in the Comp/Con style: uppercase, with a rule after it. */
+.section-title {
+	@apply flex items-center gap-2 text-xs font-extrabold tracking-[0.18em] text-surface-200 uppercase;
+}
+.section-title::after {
+	content: '';
+	@apply h-px flex-1 bg-surface-700;
 }
 
 /*
@@ -76,4 +103,13 @@ button.horus--very--subtle {
 .rich .ra-quiet,
 button.ra-quiet {
 	@apply font-mono font-bold;
+}
+
+/* Toolbars stay quiet until their field is in use. */
+.rich [role='toolbar'] {
+	@apply opacity-35 transition-opacity;
+}
+.rich:hover [role='toolbar'],
+.rich:focus-within [role='toolbar'] {
+	@apply opacity-100;
 }

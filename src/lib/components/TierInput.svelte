@@ -95,12 +95,12 @@
 				{#each TIERS as i (i)}
 					<div class="relative">
 						<span
-							class="pointer-events-none absolute top-0.5 left-1.5 text-[0.6rem] leading-none opacity-50"
+							class="pointer-events-none absolute top-1/2 left-1.5 -translate-y-1/2 text-[0.55rem] font-bold text-surface-400"
 							>T{i + 1}</span
 						>
 						<input
 							id="{id}-{i}"
-							class="input px-2 pt-2.5 pb-1 text-center font-mono"
+							class="input pr-1.5 pl-5 text-center font-mono"
 							aria-label="{label ?? placeholder} tier {i + 1}"
 							value={cells[i]}
 							oninput={(e) => inputCell(i, e.currentTarget.value)}
@@ -124,14 +124,22 @@
 </div>
 
 {#snippet toggleButton()}
-	<button
-		type="button"
-		class="btn px-1.5 py-0 text-[0.65rem] font-semibold hover:preset-tonal {split
-			? 'preset-tonal-primary'
-			: 'opacity-60'}"
-		title={split ? 'Use one value for all tiers' : 'Set a value per tier'}
-		aria-label="{label ?? placeholder} per tier"
-		aria-pressed={split}
-		onclick={toggle}>{split ? 'per tier' : 'flat'}</button
+	<div
+		class="inline-flex shrink-0 overflow-hidden rounded-base text-[0.6rem] font-bold tracking-wider uppercase ring-1 ring-surface-600"
+		role="group"
+		aria-label="{label ?? placeholder} tiers"
 	>
+		{#each [false, true] as tiered (tiered)}
+			<button
+				type="button"
+				class="px-1.5 py-px {split === tiered
+					? 'bg-surface-500 text-surface-50'
+					: 'text-surface-400 hover:bg-surface-800 hover:text-surface-100'}"
+				title={tiered ? 'Set a value per tier' : 'Use one value for all tiers'}
+				aria-label="{label ?? placeholder} {tiered ? 'per tier' : 'flat'}"
+				aria-pressed={split === tiered}
+				onclick={() => split !== tiered && toggle()}>{tiered ? 'Tiers' : 'Flat'}</button
+			>
+		{/each}
+	</div>
 {/snippet}

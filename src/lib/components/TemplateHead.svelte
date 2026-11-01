@@ -38,7 +38,7 @@
 	let showProhibit = $state(false);
 </script>
 
-<div class="flex flex-col gap-3">
+<div class="flex flex-col gap-2">
 	<label class="field">
 		<span>Template name</span>
 		<input
@@ -57,7 +57,7 @@
 		value={t.description}
 		onchange={(v) => update({ description: v }, key('description'))}
 	/>
-	<div class="grid gap-3 md:grid-cols-[1fr_12rem]">
+	<div class="grid gap-2 md:grid-cols-[1fr_12rem]">
 		<label class="field">
 			<span>Caveat</span>
 			<input
