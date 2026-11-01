@@ -4,7 +4,7 @@
     "template": true,
     "name": "Veteran",
     "description": "Seen it all.",
-    "prohibitTemplates": ["vtp_npct_rookie"],
+    "prohibitTemplates": ["npct_grunt"],
     "optionalMin": 1,
     "optionalMax": 2
   },

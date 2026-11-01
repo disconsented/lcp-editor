@@ -15,7 +15,9 @@
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run && npm run test:e2e",
 		"test:e2e": "playwright install && playwright test",
-		"gen:schemas": "tsx scripts/gen-schemas.ts && prettier --write src/lib/schema/generated"
+		"gen:schemas": "tsx scripts/gen-schemas.ts && prettier --write src/lib/schema/generated",
+		"gen:core": "tsx scripts/gen-core.ts",
+		"lcp": "tsx scripts/lcp.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

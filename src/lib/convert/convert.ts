@@ -11,6 +11,7 @@
 import { MANIFEST, fileKind, isCollectionKind, isV2NpcKind } from '../model/files';
 import type { NpcFeature, NpcFeatureType, PackFiles } from '../model/types';
 import { orderKeys } from '../model/json';
+import { collectionFile } from '../ids/ids';
 import { bonusesToV2, bonusesToV3 } from './bonus';
 
 export interface Warning {
@@ -48,11 +49,10 @@ export function detectNpcFormat(files: PackFiles): NpcFormat {
 const asArray = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const clone = <T>(value: T): T => structuredClone(value);
 
-/** `npct_horror` → `npct_horror.json`; `horror` → `npct_horror.json`. */
-function collectionFileName(prefix: 'npcc_' | 'npct_', id: string, taken: Set<string>): string {
-	const stem = (id.startsWith(prefix) ? id : prefix + id).replace(/[^\w.-]+/g, '_');
-	let name = `${stem}.json`;
-	for (let i = 2; taken.has(name); i++) name = `${stem}_${i}.json`;
+function collectionFileName(kind: 'class' | 'template', id: string, taken: Set<string>): string {
+	const first = collectionFile(id, kind);
+	let name = first;
+	for (let i = 2; taken.has(name); i++) name = first.replace(/\.json$/, `_${i}.json`);
 	taken.add(name);
 	return name;
 }
@@ -170,8 +170,7 @@ export function v2ToV3(input: PackFiles): ConvertResult {
 			owner.kind === 'template'
 				? orderKeys({ ...rest, template: true }, ['id', 'template', 'name'])
 				: rest;
-		const prefix = owner.kind === 'class' ? 'npcc_' : 'npct_';
-		files[collectionFileName(prefix, owner.head.id, taken)] = [head, ...owner.members];
+		files[collectionFileName(owner.kind, owner.head.id, taken)] = [head, ...owner.members];
 	}
 	if (orphans.length) files['npc_features.json'] = orphans;
 

@@ -83,7 +83,7 @@ const compiled = new Map<string, ValidateFunction>();
 
 function getValidator(schemaFile: string): ValidateFunction {
 	if (!ajv) {
-		ajv = new Ajv2020({ strict: false, allErrors: true });
+		ajv = new Ajv2020({ strict: false, allErrors: true, verbose: true });
 		addFormats(ajv);
 		for (const [name, schema] of Object.entries(patch(schemaFiles))) {
 			const { $schema: _, ...rest } = schema as Record<string, unknown>;
@@ -139,12 +139,45 @@ function simplify(errors: ErrorObject[]): ErrorObject[] {
 	return out;
 }
 
+function distance(a: string, b: string): number {
+	const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+	for (let i = 1; i <= a.length; i++) {
+		let prev = row[0];
+		row[0] = i;
+		for (let j = 1; j <= b.length; j++) {
+			const next = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+			prev = row[j];
+			row[j] = next;
+		}
+	}
+	return row[b.length];
+}
+
+/** The allowed value nearest to `value`, by edit distance or by shared words. */
+function closest(value: string, allowed: string[]): string | undefined {
+	const words = (s: string) =>
+		s
+			.toLowerCase()
+			.split(/[^a-z0-9]+/)
+			.sort()
+			.join(' ');
+	const same = allowed.find((a) => words(a) === words(value));
+	if (same) return same;
+	const best = allowed
+		.map((a) => [a, distance(value.toLowerCase(), a.toLowerCase())] as const)
+		.sort((x, y) => x[1] - y[1])[0];
+	return best && best[1] <= Math.max(2, value.length / 3) ? best[0] : undefined;
+}
+
 function message(e: ErrorObject): string {
 	if (e.keyword === 'additionalProperties') {
 		return `unknown field "${(e.params as { additionalProperty: string }).additionalProperty}"`;
 	}
 	if (e.keyword === 'enum') {
-		return `must be one of ${(e.params as { allowedValues: unknown[] }).allowedValues.map(String).join(', ')}`;
+		const allowed = (e.params as { allowedValues: unknown[] }).allowedValues.map(String);
+		if (allowed.length <= 8) return `must be one of ${allowed.join(', ')}`;
+		const near = closest(String(e.data), allowed);
+		return `"${String(e.data)}" is not allowed${near ? `; did you mean "${near}"?` : ''}`;
 	}
 	if (e.keyword === 'required') {
 		return `missing "${(e.params as { missingProperty: string }).missingProperty}"`;

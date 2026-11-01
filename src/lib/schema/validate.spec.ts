@@ -67,6 +67,28 @@ describe('validateFile', () => {
 		expect(issues.map((i) => i.message)).toContain('unknown field "power"');
 	});
 
+	it('suggests the nearest value for long enums', () => {
+		const issues = validateFile('npct_x.json', [
+			{ id: 'npct_x', template: true, name: 'X', description: '' },
+			{
+				id: 'f',
+				name: 'F',
+				type: 'trait',
+				actions: [
+					{
+						name: 'A',
+						activation: 'Quick',
+						detail: '',
+						add_status: [{ id: 'prone', duration: 'start_next_turn_self' }]
+					}
+				]
+			}
+		]);
+		expect(issues.map((i) => i.message)).toEqual([
+			'"start_next_turn_self" is not allowed; did you mean "next_turn_start_self"?'
+		]);
+	});
+
 	it('ignores files it has no schema for', () => {
 		expect(validateFile('custom_stats.json', 42)).toEqual([]);
 	});
