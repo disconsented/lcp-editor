@@ -2,7 +2,7 @@
  * Whole-pack checks: schema errors per file, plus the cross-file problems a
  * schema cannot see (duplicate IDs, references to IDs that do not exist).
  */
-import { coreIds, coreNpcTemplates, coreTags, type RefEntry } from '../core/core';
+import { coreIds, coreNpcTemplates, coreTags, hasCore, type RefEntry } from '../core/core';
 import { collectIds } from '../ids/ids';
 import { detectNpcFormat } from '../convert/convert';
 import { validateFile, type Issue } from '../schema/validate';
@@ -89,7 +89,13 @@ export function checkPack(files: PackFiles, external: ExternalRefs = noRefs): Is
 		data.forEach((item: Rec, i) => {
 			const tags = Array.isArray(item?.tags) ? (item.tags as Rec[]) : [];
 			tags.forEach((t, j) => {
-				if (typeof t?.id === 'string' && !tagIds.has(t.id) && !external.ids.has(t.id)) {
+				// Without core data, a core tag looks the same as an unknown one.
+				if (
+					hasCore() &&
+					typeof t?.id === 'string' &&
+					!tagIds.has(t.id) &&
+					!external.ids.has(t.id)
+				) {
 					issues.push({
 						file,
 						path: `/${i}/tags/${j}/id`,
@@ -100,7 +106,7 @@ export function checkPack(files: PackFiles, external: ExternalRefs = noRefs): Is
 			});
 			const prohibited = Array.isArray(item?.prohibitTemplates) ? item.prohibitTemplates : [];
 			prohibited.forEach((id: unknown, j: number) => {
-				if (typeof id === 'string' && !templateIds.has(id)) {
+				if (hasCore() && typeof id === 'string' && !templateIds.has(id)) {
 					issues.push({
 						file,
 						path: `/${i}/prohibitTemplates/${j}`,

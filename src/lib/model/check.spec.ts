@@ -1,8 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { loadFixture } from '../testing/fixtures';
+import { loadCore } from '../core/core';
+import { fakeCoreFetch } from '../testing/core';
 import { checkPack } from './check';
 
 describe('checkPack', () => {
+	beforeAll(async () => {
+		// Before the load: no core data must not mean false "unknown tag" warnings.
+		expect(checkPack(loadFixture('v3'))).toEqual([]);
+		await loadCore(fakeCoreFetch);
+	});
+
 	it('passes the V3 fixture', () => {
 		expect(checkPack(loadFixture('v3'))).toEqual([]);
 	});

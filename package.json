@@ -13,12 +13,13 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
+		"fixtures": "tsx scripts/fixtures.ts",
+		"pretest:unit": "npm run fixtures",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run && npm run test:e2e",
 		"test:e2e": "playwright test",
 		"test:pages": "playwright test -c playwright.pages.config.ts",
 		"gen:schemas": "tsx scripts/gen-schemas.ts && prettier --write src/lib/schema/generated",
-		"gen:core": "tsx scripts/gen-core.ts",
 		"lcp": "tsx scripts/lcp.ts",
 		"edit": "tsx scripts/edit.ts"
 	},
@@ -56,7 +57,6 @@
 	},
 	"dependencies": {
 		"@fontsource-variable/inter": "^5.3.0",
-		"@massif/lancer-data": "^4.0.12",
 		"@skeletonlabs/skeleton": "^5.0.1",
 		"@skeletonlabs/skeleton-svelte": "^5.0.1",
 		"@tiptap/core": "^3.32.2",

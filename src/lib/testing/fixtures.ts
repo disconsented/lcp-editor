@@ -4,7 +4,7 @@ import type { PackFiles } from '../model/types';
 
 export const fixtureDir = (name: string) => resolve('tests/fixtures', name);
 
-/** `dustgrave` is a submodule. It also holds player content, which the editor does not cover. */
+/** `dustgrave` is cloned by `npm run fixtures`. It also holds player content, which the editor does not cover. */
 const DUSTGRAVE = ['environments', 'lcp_manifest', 'npc_features', 'npc_templates'];
 
 export function loadFixture(name: string): PackFiles {

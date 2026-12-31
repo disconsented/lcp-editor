@@ -139,14 +139,14 @@ npm run lcp -- unpack <file.lcp> <dir>
 - V3 loading rules follow Comp/Con's `src/io/ContentPackParser.ts`.
 - V2 output follows foundryvtt-lancer's `src/module/util/lcps.ts` and
   `src/module/models/items/npc_feature.ts`.
-- Core tags and statuses come from `@massif/lancer-data`. Core NPC IDs (for clash
-  checks and the "cannot combine with" list) come from Comp/Con's locale files
-  (`npm run gen:core`), since the core NPC data is not public.
+- Core tags, statuses and NPC IDs are Massif Press content. This repository and
+  the site do not include them. The editor and `validate` fetch them at start
+  from `@massif/lancer-data` (jsDelivr) and the Comp/Con locale files (GitHub).
+  Without them, those tags and checks are missing.
 
 ## Development
 
 ```sh
-git submodule update --init  # test data
 npm run test:unit -- --run   # Vitest: converter, IDs, ops, validator, pack folder
 npm run test:e2e             # Playwright: live reload, disk writes, renames, export
 npm run test:pages           # Playwright: the static build, with browser storage
@@ -160,7 +160,6 @@ deploys the site to GitHub Pages.
 
 ## License
 
-[GPL-3.0-only](LICENSE). Two parts are not covered by it: `schemas/` keeps its
-own [MIT license](schemas/LICENSE), and Lancer content (the
-`tests/fixtures/dustgrave` submodule and the names in `src/lib/core/`) belongs
-to Massif Press.
+[GPL-3.0-only](LICENSE). `schemas/` keeps its own [MIT license](schemas/LICENSE).
+The tests download Massif Press content (`dustgrave-data`), which the GPL does
+not cover.

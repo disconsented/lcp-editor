@@ -28,7 +28,7 @@
 	let fileInput: HTMLInputElement | undefined = $state();
 
 	onMount(() => {
-		void pack.load().then(() => (ready = true));
+		void Promise.all([pack.load(), pack.loadCore()]).then(() => (ready = true));
 		pack.connect();
 		const flush = () => void pack.flush();
 		addEventListener('beforeunload', flush);
@@ -167,6 +167,13 @@
 		>
 			{pack.connected ? (pack.saving ? 'saving' : LOCAL ? 'live' : 'in browser') : 'offline'}
 		</span>
+		{#if pack.core === false}
+			<span
+				class="badge preset-filled-warning-500"
+				title="Could not fetch the core tags, statuses and NPC IDs. They are not offered or checked. Reload to try again."
+				>no core data</span
+			>
+		{/if}
 		{#if pack.saveError}<span class="badge preset-filled-error-500" title={pack.saveError}
 				>save failed</span
 			>{/if}

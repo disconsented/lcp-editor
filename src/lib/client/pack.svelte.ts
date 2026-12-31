@@ -7,7 +7,7 @@
 import { checkPack, type ExternalRefs, type Issue } from '../model/check';
 import type { OpResult } from '../model/ops';
 import type { PackFiles } from '../model/types';
-import type { RefEntry } from '../core/core';
+import { loadCore, type RefEntry } from '../core/core';
 import { collectIds } from '../ids/ids';
 import { backend, type Dependency, type ServerEvent } from './backend';
 import { v2ToV3, v3ToV2 } from '../convert/convert';
@@ -64,7 +64,13 @@ export class PackStore {
 
 	readonly clientId = crypto.randomUUID();
 	external = $derived(depRefs(this.deps));
-	issues: Issue[] = $derived(checkPack(this.files, this.external));
+	/** `undefined` while the core data loads, `false` when it is not available. */
+	core = $state<boolean | undefined>();
+	issues: Issue[] = $derived.by(() => {
+		// The core data is not reactive, so the checks run again when `core` changes.
+		void this.core;
+		return checkPack(this.files, this.external);
+	});
 	ids = $derived(collectIds(this.files));
 
 	// Save queues: plain Sets on purpose, the UI never reads them.
@@ -87,6 +93,10 @@ export class PackStore {
 		this.undoStack = [];
 		this.redoStack = [];
 		this.syncHistory();
+	}
+
+	async loadCore() {
+		this.core = await loadCore();
 	}
 
 	async load() {

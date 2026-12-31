@@ -36,3 +36,12 @@ test('keeps a pack in the browser: import, edit, reload, export, clear', async (
 	await expect(page.getByText('This pack has no lcp_manifest.json')).toBeVisible();
 	expect(errors).toEqual([]);
 });
+
+test('works without the core data hosts', async ({ page }) => {
+	await page.route(/cdn\.jsdelivr\.net|raw\.githubusercontent\.com/, (r) => r.abort());
+	await page.goto('./#templates');
+	await expect(page.getByText('no core data')).toBeVisible();
+	await page.getByPlaceholder('Name of a new template').fill('Offline');
+	await page.getByRole('button', { name: 'Create' }).click();
+	await expect(page.getByRole('button', { name: /Offline/ }).first()).toBeVisible();
+});

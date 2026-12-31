@@ -10,6 +10,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { loadCore } from '../src/lib/core/core';
 import { v2ToV3, v3ToV2 } from '../src/lib/convert/convert';
 import { lcpFileName, packLcp, unpackLcp } from '../src/lib/lcp/zip';
 import { checkPack } from '../src/lib/model/check';
@@ -51,6 +52,8 @@ if (!input) usage();
 
 switch (command) {
 	case 'validate': {
+		if (!(await loadCore()))
+			console.error('core data not available: core tags, templates and ID clashes are not checked');
 		const issues = checkPack(await load(input));
 		for (const i of issues) console.log(`${i.file}${i.path}: ${i.severity}: ${i.message}`);
 		const errors = issues.filter((i) => i.severity === 'error').length;
