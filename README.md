@@ -7,6 +7,8 @@
 
 Use it in the browser: <https://disconsented.github.io/lcp-editor/>
 
+Source: <https://github.com/disconsented/lcp-editor>
+
 This is an unofficial tool. It is not affiliated with Massif Press.
 
 An editor for the GM side of Lancer content packs (`.lcp`): NPC classes,

@@ -157,6 +157,13 @@
 			>
 		{/if}
 		<span class="flex-1"></span>
+		<a
+			class="btn preset-tonal btn-sm"
+			href="https://github.com/disconsented/lcp-editor"
+			target="_blank"
+			rel="noreferrer"
+			title="Source code and README">GitHub</a
+		>
 		<span
 			class="badge {pack.connected ? 'preset-tonal-success' : 'preset-filled-error-500'}"
 			title={!LOCAL
