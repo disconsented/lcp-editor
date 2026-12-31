@@ -1,15 +1,54 @@
 # LCP editor
 
+> [!WARNING]
+> **This project is entirely AI slop.** An LLM (Claude) wrote all of it: the
+> code, the tests, the workflow and this README. Do not assume that a person has
+> reviewed any of it. Keep a copy of every pack that you care about.
+
+Use it in the browser: <https://disconsented.github.io/lcp-editor/>
+
+This is an unofficial tool. It is not affiliated with Massif Press.
+
 An editor for the GM side of Lancer content packs (`.lcp`): NPC classes,
 templates and features, plus tags, statuses, sitreps, environments, tables and
 the manifest. Player content (frames, systems, talents) is out of scope.
 
-The editor works on an unzipped pack folder. The folder is the source of truth:
-the editor writes each change to its file at once, and shows changes that other
-programs make to the folder (an LLM, a text editor, `git checkout`) without a
-reload.
+## Compared with the official editor
 
-## Use
+Massif Press has an official
+[LCP editor](https://github.com/massif-press/cc-lcp-editor)
+([hosted](https://cc-lcp-editor.netlify.app/)). **If you make player content,
+use that one.** This table is from its version 0.3.7, read on 2026-12-31. It
+comes from the source and the hosted bundle, not from a full test of the app.
+
+|                             | This editor                               | Official editor                                              |
+| --------------------------- | ----------------------------------------- | ------------------------------------------------------------ |
+| Frames, weapons, talents... | No                                        | Yes                                                          |
+| NPC classes and templates   | Yes                                       | Hidden. The home page says GM support comes with COMP/CON V3 |
+| Eidolons                    | No                                        | Hidden, with the NPC editors                                 |
+| Sitreps, environments       | Yes                                       | Hidden, with the NPC editors                                 |
+| Where your work is          | Saved on each change (browser or folder)  | In memory until you export. We found no autosave             |
+| Undo and redo               | Yes                                       | We found none                                                |
+| Checks                      | Schemas, references, ID clashes           | Duplicate and missing IDs, manifest fields, unknown tags     |
+| IDs                         | From names, and references follow renames | "Standardize IDs" and "Replace ID" tools                     |
+| Export for Foundry (V2 NPC) | Yes                                       | We found none                                                |
+| Edit files on disk, or LLM  | Yes, with the local server                | No                                                           |
+| Maintained by people        | No                                        | Yes                                                          |
+
+## In the browser
+
+The hosted version keeps one pack in your browser (IndexedDB). Nothing is
+uploaded. If you clear the site data, the pack is gone, so export the `.lcp` to
+keep a copy. **Import .lcp** replaces the pack, and **New pack** empties it.
+
+The folder features below need the local server.
+
+## Local server
+
+The local server works on an unzipped pack folder. The folder is the source of
+truth: the editor writes each change to its file at once, and shows changes that
+other programs make to the folder (an LLM, a text editor, `git checkout`) without
+a reload.
 
 ```sh
 npm install
@@ -107,8 +146,21 @@ npm run lcp -- unpack <file.lcp> <dir>
 ## Development
 
 ```sh
+git submodule update --init  # test data
 npm run test:unit -- --run   # Vitest: converter, IDs, ops, validator, pack folder
 npm run test:e2e             # Playwright: live reload, disk writes, renames, export
+npm run test:pages           # Playwright: the static build, with browser storage
+npm run build                # static site in build/ (set BASE_PATH for a subfolder)
 npm run check                # svelte-check
 npm run lint
 ```
+
+A push to `main` runs `.github/workflows/pages.yml`, which tests, builds and
+deploys the site to GitHub Pages.
+
+## License
+
+[GPL-3.0-only](LICENSE). Two parts are not covered by it: `schemas/` keeps its
+own [MIT license](schemas/LICENSE), and Lancer content (the
+`tests/fixtures/dustgrave` submodule and the names in `src/lib/core/`) belongs
+to Massif Press.
