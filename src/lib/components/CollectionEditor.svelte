@@ -66,7 +66,7 @@
 	<div class="card preset-tonal-error p-4">
 		{file} has no {isClass
 			? 'class (an element with "role")'
-			: 'template (an element with "template": true)'}. Fix the file on disk or use the raw view.
+			: 'template (an element with "template": true)'}. Fix the file or use the raw view.
 	</div>
 {:else}
 	{@const head = items[headIndex]}

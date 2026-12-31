@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { unpackLcp } from '../../src/lib/lcp/zip';
 import { open, readPackFile, resetPack, writePackFile } from './helpers';
@@ -108,16 +109,19 @@ test('undo reverts an edit on disk', async ({ page }) => {
 test('converts a V2 pack to V3 in place', async ({ page, request }) => {
 	await resetPack(request, 'v2-classic');
 	await open(page, '#templates');
-	await page.getByRole('button', { name: 'Convert folder to V3' }).click();
+	await page.getByRole('button', { name: 'Convert pack to V3' }).click();
 	await expect(page.getByRole('button', { name: /Grunt/ }).first()).toBeVisible();
 	const grunt = (await readPackFile('npct_ctp_npct_grunt.json')) as Rec[];
 	expect(grunt[0]).toMatchObject({ id: 'ctp_npct_grunt', template: true });
 });
 
-test('exports V2 for Foundry', async ({ request }) => {
-	const res = await request.get('/api/export?format=v2');
-	expect(res.headers()['content-disposition']).toContain('_v2.lcp');
-	const { files } = unpackLcp(new Uint8Array(await res.body()));
+test('exports V2 for Foundry', async ({ page }) => {
+	await open(page, '#manifest');
+	const started = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Export V2' }).click();
+	const download = await started;
+	expect(download.suggestedFilename()).toContain('_v2.lcp');
+	const { files } = unpackLcp(new Uint8Array(await readFile(await download.path())));
 	expect(Object.keys(files).sort()).toEqual([
 		'lcp_manifest.json',
 		'npc_classes.json',

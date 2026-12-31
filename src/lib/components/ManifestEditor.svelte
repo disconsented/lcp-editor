@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LOCAL } from '#lib/client/backend.ts';
 	import RichText from './RichText.svelte';
 	import { usePack } from '../client/context';
 	import { MANIFEST } from '../model/files';
@@ -64,7 +65,7 @@
 	<h2 class="h4">Pack</h2>
 	{#if !pack.files[MANIFEST]}
 		<div class="card preset-tonal-warning p-3">
-			This folder has no lcp_manifest.json. Fill in the fields below to make one.
+			This pack has no lcp_manifest.json. Fill in the fields below to make one.
 		</div>
 	{/if}
 	<div class="grid gap-2 md:grid-cols-2">
@@ -115,7 +116,7 @@
 					>
 				{/each}
 			</div>
-		{:else}
+		{:else if LOCAL}
 			<p class="text-sm opacity-70">
 				Start the editor with <code>--deps &lt;folder&gt;</code> to pick from other packs here.
 			</p>

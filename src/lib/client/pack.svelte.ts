@@ -1,6 +1,6 @@
 /**
  * Browser-side pack state. Edits apply at once and save after a short delay.
- * Changes from disk arrive over server-sent events and replace the local copy,
+ * Changes from disk or another tab arrive from the backend and replace the local copy,
  * except where the same file has an unsaved local edit: that is a conflict, and
  * the author picks a side.
  */
@@ -9,17 +9,9 @@ import type { OpResult } from '../model/ops';
 import type { PackFiles } from '../model/types';
 import type { RefEntry } from '../core/core';
 import { collectIds } from '../ids/ids';
-
-interface Dependency {
-	name: string;
-	files: PackFiles;
-}
-
-type ServerEvent =
-	| { type: 'file'; file: string; data: unknown; origin?: string }
-	| { type: 'remove'; file: string; origin?: string }
-	| { type: 'error'; file: string; error: string; origin?: string }
-	| { type: 'reload'; origin?: string };
+import { backend, type Dependency, type ServerEvent } from './backend';
+import { v2ToV3, v3ToV2 } from '../convert/convert';
+import { lcpFileName, packLcp, unpackLcp } from '../lcp/zip';
 
 export interface Conflict {
 	file: string;
@@ -81,7 +73,7 @@ export class PackStore {
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity
 	private pendingRemoves = new Set<string>();
 	private timer: ReturnType<typeof setTimeout> | undefined;
-	private source: EventSource | undefined;
+	private unsubscribe: (() => void) | undefined;
 	private undoStack: PackFiles[] = [];
 	private redoStack: PackFiles[] = [];
 	/** Sizes of the undo and redo stacks, for button states. */
@@ -91,14 +83,14 @@ export class PackStore {
 		this.history = { undo: this.undoStack.length, redo: this.redoStack.length };
 	}
 
+	private clearHistory() {
+		this.undoStack = [];
+		this.redoStack = [];
+		this.syncHistory();
+	}
+
 	async load() {
-		const res = await fetch('/api/pack');
-		const body = (await res.json()) as {
-			dir: string;
-			files: PackFiles;
-			errors: { file: string; error: string }[];
-			deps: Dependency[];
-		};
+		const body = await backend.load();
 		this.dir = body.dir;
 		this.files = body.files;
 		this.parseErrors = body.errors;
@@ -106,19 +98,19 @@ export class PackStore {
 	}
 
 	connect() {
-		this.source?.close();
-		this.source = new EventSource('/api/events');
-		this.source.onopen = () => {
-			// Catch up on anything missed while disconnected.
-			if (!this.connected) void this.load();
-			this.connected = true;
-		};
-		this.source.onerror = () => (this.connected = false);
-		this.source.onmessage = (m) => this.onEvent(JSON.parse(m.data) as ServerEvent);
+		this.unsubscribe?.();
+		this.unsubscribe = backend.subscribe(
+			(e) => this.onEvent(e),
+			(up) => {
+				// Catch up on anything missed while disconnected.
+				if (up && !this.connected) void this.load();
+				this.connected = up;
+			}
+		);
 	}
 
 	disconnect() {
-		this.source?.close();
+		this.unsubscribe?.();
 	}
 
 	private hasLocalEdit(file: string) {
@@ -128,9 +120,7 @@ export class PackStore {
 	private onEvent(e: ServerEvent) {
 		if (e.origin === this.clientId) return;
 		if (e.type === 'reload') {
-			this.undoStack = [];
-			this.redoStack = [];
-			this.syncHistory();
+			this.clearHistory();
 			void this.load();
 			return;
 		}
@@ -232,12 +222,7 @@ export class PackStore {
 		this.pendingRemoves.clear();
 		this.saving = true;
 		try {
-			const res = await fetch('/api/files', {
-				method: 'POST',
-				headers: { 'content-type': 'application/json', 'x-client': this.clientId },
-				body: JSON.stringify({ write, remove })
-			});
-			if (!res.ok) throw new Error(await res.text());
+			await backend.save(write, remove, this.clientId);
 			this.saveError = undefined;
 		} catch (e) {
 			this.saveError = (e as Error).message;
@@ -268,18 +253,40 @@ export class PackStore {
 		void this.flush();
 	}
 
+	private async replace(files: PackFiles) {
+		await backend.replace(files);
+		this.clearHistory();
+		await this.load();
+	}
+
+	/** Converts the V2 NPC files to V3 collections, in place. */
 	async convertToV3(): Promise<{ id?: string; message: string }[]> {
 		await this.flush();
-		const res = await fetch('/api/convert', { method: 'POST' });
-		const body = (await res.json()) as { warnings: { id?: string; message: string }[] };
-		await this.load();
-		return body.warnings;
+		const { files, warnings } = v2ToV3(this.files);
+		await this.replace(files);
+		return warnings;
+	}
+
+	/** Removes every file from the pack. */
+	async clear() {
+		await this.flush();
+		await this.replace({});
 	}
 
 	async importLcp(file: File) {
 		await this.flush();
-		const res = await fetch('/api/import', { method: 'POST', body: file });
-		if (!res.ok) throw new Error(await res.text());
-		await this.load();
+		const { files } = unpackLcp(new Uint8Array(await file.arrayBuffer()));
+		if (!Object.keys(files).length) throw new Error('no JSON files in the upload');
+		await this.replace(files);
+	}
+
+	/** The pack as an `.lcp`. `v2` converts the NPC data for Foundry. */
+	exportLcp(format: 'v2' | 'v3'): { name: string; data: Uint8Array } {
+		const files = format === 'v2' ? v3ToV2(this.files).files : this.files;
+		const name = lcpFileName(files['lcp_manifest.json']);
+		return {
+			name: format === 'v2' ? name.replace(/\.lcp$/, '_v2.lcp') : name,
+			data: packLcp(files)
+		};
 	}
 }

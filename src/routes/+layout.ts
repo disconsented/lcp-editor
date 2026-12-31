@@ -1,2 +1,3 @@
-// The editor talks to a local server over /api and keeps all state in the browser.
+// All state is in the browser. The build prerenders an empty shell for static hosting.
 export const ssr = false;
+export const prerender = true;

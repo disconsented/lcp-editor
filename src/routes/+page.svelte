@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Toast, createToaster } from '@skeletonlabs/skeleton-svelte';
 	import { onMount } from 'svelte';
+	import { LOCAL } from '#lib/client/backend.ts';
 	import { collections } from '#lib/client/catalog.ts';
 	import { setPack, setSelection } from '#lib/client/context.ts';
 	import { PackStore } from '#lib/client/pack.svelte.ts';
@@ -41,7 +42,7 @@
 	$effect(() => {
 		if (pack.remoteChanges && pack.lastRemoteFile) {
 			toaster.info({
-				title: 'Updated from disk',
+				title: LOCAL ? 'Updated from disk' : 'Updated from another tab',
 				description: pack.lastRemoteFile,
 				duration: 2000
 			});
@@ -70,7 +71,7 @@
 	async function importFile(e: Event) {
 		const file = (e.currentTarget as HTMLInputElement).files?.[0];
 		if (!file) return;
-		if (!confirm(`Replace every file in ${pack.dir} with ${file.name}?`)) return;
+		if (!confirm(`Replace every file in ${pack.dir || 'this pack'} with ${file.name}?`)) return;
 		try {
 			await pack.importLcp(file);
 			toaster.success({ title: `Imported ${file.name}` });
@@ -82,10 +83,18 @@
 	/** Saves pending edits first, so the export has them. */
 	async function download(format: 'v2' | 'v3') {
 		await pack.flush();
+		const { name, data } = pack.exportLcp(format);
 		const a = document.createElement('a');
-		a.href = `/api/export?format=${format}`;
-		a.download = '';
+		a.href = URL.createObjectURL(new Blob([new Uint8Array(data)], { type: 'application/zip' }));
+		a.download = name;
 		a.click();
+		setTimeout(() => URL.revokeObjectURL(a.href));
+	}
+
+	async function newPack() {
+		if (!confirm('Delete every file in this pack? Export it first to keep a copy.')) return;
+		await pack.clear();
+		sel.go({ section: 'manifest' });
 	}
 
 	const inText = (t: EventTarget | null) =>
@@ -142,15 +151,21 @@
 		class="flex min-w-0 flex-wrap items-center gap-2 border-b border-surface-500/30 bg-surface-100-900 px-3 py-2"
 	>
 		<strong class="truncate">{manifest?.name ?? 'Untitled pack'}</strong>
-		<code class="hidden max-w-80 min-w-0 truncate text-xs opacity-60 xl:inline" title={pack.dir}
-			>{pack.dir}</code
-		>
+		{#if pack.dir}
+			<code class="hidden max-w-80 min-w-0 truncate text-xs opacity-60 xl:inline" title={pack.dir}
+				>{pack.dir}</code
+			>
+		{/if}
 		<span class="flex-1"></span>
 		<span
 			class="badge {pack.connected ? 'preset-tonal-success' : 'preset-filled-error-500'}"
-			title={pack.connected ? 'Watching the folder for changes' : 'Not connected to the server'}
+			title={!LOCAL
+				? 'Saved in this browser only. Export the .lcp to keep a copy.'
+				: pack.connected
+					? 'Watching the folder for changes'
+					: 'Not connected to the server'}
 		>
-			{pack.connected ? (pack.saving ? 'saving' : 'live') : 'offline'}
+			{pack.connected ? (pack.saving ? 'saving' : LOCAL ? 'live' : 'in browser') : 'offline'}
 		</span>
 		{#if pack.saveError}<span class="badge preset-filled-error-500" title={pack.saveError}
 				>save failed</span
@@ -177,6 +192,9 @@
 			class="btn btn-sm {errors ? 'preset-filled-error-500' : 'preset-tonal'}"
 			onclick={() => sel.go({ section: 'issues' })}>{pack.issues.length} issues</button
 		>
+		{#if !LOCAL}
+			<button type="button" class="btn preset-tonal btn-sm" onclick={newPack}>New pack</button>
+		{/if}
 		<button type="button" class="btn preset-tonal btn-sm" onclick={() => fileInput?.click()}
 			>Import .lcp</button
 		>
@@ -211,19 +229,20 @@
 						This pack has NPC data in the V2 layout. The editor works on V3 collections.
 					</span>
 					<button type="button" class="btn preset-filled-warning-500" onclick={convert}
-						>Convert folder to V3</button
+						>Convert pack to V3</button
 					>
 				</div>
 			{/if}
 			{#each pack.conflicts as c (c.file)}
 				<div class="mb-4 flex items-center gap-3 card preset-tonal-error p-3">
 					<span class="flex-1">
-						<code>{c.file}</code> changed on disk while you were editing it.
+						<code>{c.file}</code> changed {LOCAL ? 'on disk' : 'in another tab'} while you were editing
+						it.
 					</span>
 					<button
 						type="button"
 						class="btn preset-filled btn-sm"
-						onclick={() => pack.keepDisk(c.file)}>Use disk version</button
+						onclick={() => pack.keepDisk(c.file)}>Use {LOCAL ? 'disk' : 'other'} version</button
 					>
 					<button
 						type="button"
