@@ -4,10 +4,15 @@ import type { PackFiles } from '../model/types';
 
 export const fixtureDir = (name: string) => resolve('tests/fixtures', name);
 
+/** `dustgrave` is a submodule. It also holds player content, which the editor does not cover. */
+const DUSTGRAVE = ['environments', 'lcp_manifest', 'npc_features', 'npc_templates'];
+
 export function loadFixture(name: string): PackFiles {
-	const dir = fixtureDir(name);
+	const upstream = name === 'dustgrave';
+	const dir = fixtureDir(upstream ? 'dustgrave/lib' : name);
+	const names = upstream ? DUSTGRAVE.map((n) => `${n}.json`) : readdirSync(dir);
 	const files: PackFiles = {};
-	for (const file of readdirSync(dir)) {
+	for (const file of names) {
 		if (file.endsWith('.json')) files[file] = JSON.parse(readFileSync(join(dir, file), 'utf8'));
 	}
 	return files;
