@@ -56,6 +56,12 @@
 	type Sub = (typeof SUBFORMS)[number][0];
 
 	let openedOn = $state<string[]>([]);
+	/** on_* fields set to plain text in this session. Other empty fields show the effect form. */
+	let plainOn = $state<string[]>([]);
+	const onShown = (k: string) =>
+		k === 'on_hit' || k === 'on_crit' || !!f[k] || openedOn.includes(k) || plainOn.includes(k);
+	const isPlain = (k: string, v: unknown) =>
+		(typeof v === 'string' && v !== '') || (!v && plainOn.includes(k));
 	const shown = (k: Sub) => f[k] !== undefined;
 	const setSub = (k: Sub, v: unknown) => update({ [k]: v }, key(k));
 
@@ -83,6 +89,23 @@
 		const next: Record<string, unknown> = { ...f, ...changes };
 		for (const [name, value] of Object.entries(changes)) if (value === undefined) delete next[name];
 		pack.apply(setRecord(pack.files, file, index, next), k);
+	}
+
+	/** Comp/Con needs `detail` on an effect. An effect with no content is removed. */
+	function setEffect(k: string, current: object, changes: Record<string, unknown>) {
+		const next = { detail: '', ...current, ...changes };
+		const empty = Object.values(next).every((x) => x === undefined || x === '');
+		update({ [k]: empty ? undefined : next }, key(k));
+	}
+
+	function usePlain(k: string, text: string) {
+		if (!plainOn.includes(k)) plainOn = [...plainOn, k];
+		update({ [k]: text || undefined }, key(k));
+	}
+
+	function useStructured(k: string, text: unknown) {
+		plainOn = plainOn.filter((x) => x !== k);
+		if (text) update({ [k]: { detail: String(text) } });
 	}
 
 	function rename(name: string) {
@@ -258,49 +281,38 @@
 							<span class="field-label">{label} (effects)</span>
 							<ActiveEffectList value={v} onchange={(l) => update({ [k]: l }, key(k))} />
 						</div>
-					{:else if v && typeof v === 'object'}
-						<div class="md:col-span-2">
-							<div class="mb-0.5 flex items-center justify-between">
-								<span class="field-label">{label} (effect)</span>
-								<button
-									type="button"
-									class="text-xs text-surface-400 hover:text-surface-50"
-									title="Keep only the detail text"
-									onclick={() =>
-										update({
-											[k]: String((v as Record<string, unknown>).detail ?? '') || undefined
-										})}>Use plain text</button
-								>
-							</div>
-							<div class="border-l-2 border-surface-600 pl-2">
-								<ActiveEffectForm
-									value={v as Record<string, unknown>}
-									update={(c) => update({ [k]: { ...(v as object), ...c } }, key(k))}
-								/>
-							</div>
-						</div>
-					{:else if k === 'on_hit' || k === 'on_crit' || v || openedOn.includes(k)}
+					{:else if isPlain(k, v)}
 						<div>
-							<RichText
-								{label}
-								lines={1}
-								value={v}
-								onchange={(t) => update({ [k]: t || undefined }, key(k))}
-							/>
+							<RichText {label} lines={1} value={v} onchange={(t) => usePlain(k, t)} />
 							<button
 								type="button"
 								class="text-xs text-surface-400 hover:text-surface-50"
 								title="Turn into an active effect with damage, statuses and other parts Comp/Con applies"
-								onclick={() => update({ [k]: { detail: String(v ?? '') } })}
-								>Make structured effect</button
+								onclick={() => useStructured(k, v)}>Make structured effect</button
 							>
+						</div>
+					{:else if onShown(k)}
+						{@const effect = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>}
+						<div class="md:col-span-2" role="group" aria-label={label}>
+							<div class="mb-0.5 flex items-center justify-between">
+								<span class="field-label">{label}</span>
+								<button
+									type="button"
+									class="text-xs text-surface-400 hover:text-surface-50"
+									title="Keep only the detail text"
+									onclick={() => usePlain(k, String(effect.detail ?? ''))}>Use plain text</button
+								>
+							</div>
+							<div class="border-l-2 border-surface-600 pl-2">
+								<ActiveEffectForm value={effect} update={(c) => setEffect(k, effect, c)} />
+							</div>
 						</div>
 					{/if}
 				{/each}
 			</div>
-			{#if ON_KEYS.some(([k]) => k !== 'on_hit' && k !== 'on_crit' && !f[k] && !openedOn.includes(k))}
+			{#if ON_KEYS.some(([k]) => !onShown(k))}
 				<div class="flex gap-1">
-					{#each ON_KEYS.filter(([k]) => k !== 'on_hit' && k !== 'on_crit' && !f[k] && !openedOn.includes(k)) as [k, label] (k)}
+					{#each ON_KEYS.filter(([k]) => !onShown(k)) as [k, label] (k)}
 						<button
 							type="button"
 							class="bg-surface-800 px-1.5 py-0.5 text-xs text-surface-300 hover:text-surface-50"

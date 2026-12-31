@@ -34,9 +34,11 @@ accuracy) are one value for all tiers or one per tier; typing `2/3/4` in the
 flat box splits it.
 
 Actions, bonuses, active effects, deployables and synergies have their own
-forms, as do structured `on_hit`/`on_crit` effects. "+ Damage", "+ Status" and
-the other add buttons show only the parts a record does not have yet. Keys the
-forms do not know are kept as they are.
+forms. Weapon `on_hit`/`on_crit` and other `on_*` effects open as structured
+forms, and empty forms write nothing. "Use plain text" switches a field to text;
+text that is already in the pack stays plain until you convert it. "+ Damage",
+"+ Status" and the other add buttons show only the parts a record does not have
+yet. Keys the forms do not know are kept as they are.
 
 ### IDs
 

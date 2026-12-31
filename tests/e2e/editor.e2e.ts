@@ -160,14 +160,14 @@ test('dropdowns list every option and also take custom values', async ({ page })
 
 test('tiered values switch between flat and per tier', async ({ page }) => {
 	await open(page, '#classes:npcc_vtp_sniper.json:1');
-	const bonus = page.getByLabel('Attack bonus', { exact: true });
+	const bonus = page.getByLabel('Attack bonus', { exact: true }).first();
 	await bonus.fill('2');
 	await expect.poll(async () => (await sniper()).attack_bonus).toBe(2);
 	await page.getByRole('button', { name: 'Attack bonus per tier' }).click();
 	await page.getByLabel('Attack bonus tier 3').fill('4');
 	await expect.poll(async () => (await sniper()).attack_bonus).toEqual([2, 2, 4]);
-	await page.getByLabel('Accuracy', { exact: true }).fill('1/2/3');
-	await page.getByLabel('Accuracy', { exact: true }).blur();
+	await page.getByLabel('Accuracy', { exact: true }).first().fill('1/2/3');
+	await page.getByLabel('Accuracy', { exact: true }).first().blur();
 	await expect(page.getByLabel('Accuracy tier 2')).toHaveValue('2');
 	await expect.poll(async () => (await sniper()).accuracy).toEqual([1, 2, 3]);
 });
@@ -197,4 +197,44 @@ test('actions and bonuses are edited as forms', async ({ page }) => {
 	await expect
 		.poll(async () => (await spot()).bonuses)
 		.toEqual([{ id: 'hp', val: 1, replace: true }]);
+});
+
+test('on hit and on crit default to structured effects', async ({ page }) => {
+	await open(page, '#classes:npcc_vtp_sniper.json:1');
+	const onHit = page.getByRole('group', { name: 'On hit' });
+	const condition = onHit.getByLabel('Condition');
+
+	await expect.poll(async () => (await sniper()).on_hit).toBeUndefined();
+	await condition.pressSequentially('while Exposed');
+	await expect(condition).toBeFocused();
+	await expect
+		.poll(async () => (await sniper()).on_hit)
+		.toEqual({ detail: '', condition: 'while Exposed' });
+
+	await condition.fill('');
+	await expect.poll(async () => (await sniper()).on_hit).toBeUndefined();
+	await expect(condition).toBeVisible();
+
+	await onHit.getByRole('button', { name: 'Use plain text' }).click();
+	const text = page.getByRole('textbox', { name: 'On hit' });
+	await text.click();
+	await page.keyboard.type('Slide 2');
+	await expect.poll(async () => (await sniper()).on_hit).toBe('Slide 2');
+	await page.keyboard.press('Control+A');
+	await page.keyboard.press('Backspace');
+	await expect.poll(async () => (await sniper()).on_hit).toBeUndefined();
+	await expect(text).toBeFocused();
+
+	await page.getByRole('button', { name: 'Make structured effect' }).click();
+	await expect(condition).toBeVisible();
+	await expect.poll(async () => (await sniper()).on_hit).toBeUndefined();
+});
+
+test('existing plain text on hit stays plain until converted', async ({ page }) => {
+	const features = (await readPackFile('npcc_vtp_sniper.json')) as Rec[];
+	features[1].on_hit = 'Target is Prone.';
+	await writePackFile('npcc_vtp_sniper.json', features);
+	await open(page, '#classes:npcc_vtp_sniper.json:1');
+	await page.getByRole('button', { name: 'Make structured effect' }).click();
+	await expect.poll(async () => (await sniper()).on_hit).toEqual({ detail: 'Target is Prone.' });
 });
